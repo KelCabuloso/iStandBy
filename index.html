@@ -336,28 +336,23 @@
         .diginfo-clock-cluster {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            font-weight: 800;
-            font-size: 270px;
-            line-height: 1;
-            letter-spacing: -0.05em;
-            transform: scaleX(0.86);
+            justify-content: flex-start;
+            /* Fonte nativa arredondada da Tela de Bloqueio iOS (ui-rounded / SF Pro Rounded) */
+            font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Fredoka', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-weight: 700;
+            font-size: 275px;
+            line-height: 0.92;
+            letter-spacing: -0.04em;
+            font-variant-numeric: tabular-nums;
+            /* Alongamento vertical característico do StandBy Digital + Info */
+            transform: scale(0.80, 1.15);
             transform-origin: left center;
+            white-space: nowrap;
         }
-        .diginfo-colons {
-            display: inline-flex;
-            flex-direction: column;
-            justify-content: center;
-            gap: 44px;
-            margin: 0 14px;
-        }
-        .diginfo-dot {
-            width: 28px;
-            height: 28px;
-            border-radius: 9999px;
-            background-color: currentColor;
-            display: block;
+        .diginfo-colon-glyph {
+            display: inline-block;
+            margin: 0 2px;
+            transform: translateY(-0.075em);
         }
 
         /* 4. Editorial (Design Base: 780 x 320 px) */
@@ -703,18 +698,13 @@
                 <div class="clock-variant" data-variant="1">
                     <div class="clock-scale-stage">
                         <div class="clock-design-box diginfo-design-box select-none" data-base-w="820" data-base-h="350">
-                            <!-- Bloco Esquerdo: Horas + Dois Pontos + Minutos perfeitamente alinhados -->
+                            <!-- Bloco Esquerdo: Relógio "escrito" com fonte arredondada alongada do iOS -->
                             <div id="diginfo-text-group" class="diginfo-clock-cluster" style="color: #79a6f6;">
-                                <span id="diginfo-hours">2</span>
-                                <span class="diginfo-colons">
-                                    <span class="diginfo-dot"></span>
-                                    <span class="diginfo-dot"></span>
-                                </span>
-                                <span id="diginfo-mins">37</span>
+                                <span id="diginfo-hours">2</span><span class="diginfo-colon-glyph">:</span><span id="diginfo-mins">37</span>
                             </div>
 
                             <!-- Coluna Direita: Data + Temperatura no topo | Sino + Alarme na base -->
-                            <div class="w-[195px] h-[245px] flex flex-col justify-between items-start">
+                            <div class="w-[195px] h-[255px] flex flex-col justify-between items-start">
                                 <div class="text-left">
                                     <div class="text-[32px] font-bold tracking-tight leading-tight">
                                         <span id="diginfo-weekday" style="color: #79a6f6;">QUA</span>
