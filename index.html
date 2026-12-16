@@ -105,7 +105,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Fredoka:wght@600;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Serif+Display&family=Fredoka:wght@600;700&family=Inter:wght@300;400;500;600;700;800;900&family=Oswald:wght@700&display=swap" rel="stylesheet">
 
     <style>
         :root {
@@ -168,17 +168,20 @@
             background-color: #000000;
             border-radius: 0px;
             box-shadow: 0 0 0 0px rgba(255, 255, 255, 0);
-            transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-                        border-radius 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-                        box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1),
+                        border-radius 0.5s cubic-bezier(0.32, 0.72, 0, 1),
+                        box-shadow 0.5s cubic-bezier(0.32, 0.72, 0, 1);
             transform-origin: center center;
             overflow: hidden;
         }
 
         body:not(.hud-hidden) #clock-viewport-stage {
-            transform: scale(0.66);
-            border-radius: 38px;
-            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22), 0 24px 60px rgba(0, 0, 0, 0.9);
+            transform: scale(0.65);
+            border-radius: 42px;
+            box-shadow:
+                0 0 0 1.5px rgba(255, 255, 255, 0.32),
+                0 0 0 6px rgba(255, 255, 255, 0.05),
+                0 30px 75px rgba(0, 0, 0, 0.92);
         }
 
         /* Carrossel Horizontal de 3 Telas */
@@ -484,6 +487,65 @@
             z-index: 5;
         }
 
+        /* ===================================================================== */
+        /* ESTILO 8: DIN CONDENSED BOLD (ESTILO CLÁSSICO COM AM/PM + DATA TOPO)  */
+        /* ===================================================================== */
+        .din-font {
+            font-family: 'DINCondensed-Bold', 'DIN Condensed', 'Bahnschrift', 'Barlow Condensed', 'Oswald', sans-serif;
+            font-weight: 700;
+            font-stretch: condensed;
+        }
+
+        .din-group-box {
+            width: 852px;
+            height: 380px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-top: 18px;
+            padding-right: 42px;
+        }
+
+        .din-date-corner {
+            position: absolute;
+            top: 20px;
+            right: 26px;
+            font-size: 44px;
+            line-height: 1;
+            letter-spacing: 0.01em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .din-time-row {
+            display: inline-flex;
+            align-items: baseline;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .din-time-digits {
+            font-size: 326px;
+            line-height: 0.84;
+            letter-spacing: -0.012em;
+            font-variant-numeric: tabular-nums;
+            transition: color 0.3s ease;
+        }
+
+        .din-ampm-label {
+            font-size: 46px;
+            line-height: 1;
+            letter-spacing: 0.015em;
+            margin-left: 14px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: color 0.3s ease, opacity 0.2s ease;
+        }
+        .din-ampm-label:active {
+            opacity: 0.65;
+        }
+
         @keyframes pulseColon {
             0%, 100% { opacity: 0.95; }
             50% { opacity: 0.25; }
@@ -513,54 +575,158 @@
             animation: magsafePop 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        /* Botões circulares e pílulas translúcidas iOS */
-        .ios-icon-btn {
-            width: 40px;
-            height: 40px;
+        /* ===================================================================== */
+        /* LIQUID GLASS UI (ESTÉTICA iOS 27 — VIDRO REFRATIVO & ESPECULAR)       */
+        /* ===================================================================== */
+        .liquid-glass-surface {
+            background: linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.20) 0%,
+                rgba(255, 255, 255, 0.06) 46%,
+                rgba(255, 255, 255, 0.13) 100%
+            );
+            backdrop-filter: blur(30px) saturate(210%) brightness(1.1);
+            -webkit-backdrop-filter: blur(30px) saturate(210%) brightness(1.1);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            box-shadow:
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.48),
+                inset 0 -1px 1.5px rgba(255, 255, 255, 0.08),
+                0 14px 36px rgba(0, 0, 0, 0.62),
+                0 3px 10px rgba(0, 0, 0, 0.38);
+        }
+
+        .liquid-glass-sheet {
+            background: linear-gradient(
+                155deg,
+                rgba(42, 42, 48, 0.72) 0%,
+                rgba(20, 20, 24, 0.62) 55%,
+                rgba(32, 32, 38, 0.70) 100%
+            );
+            backdrop-filter: blur(40px) saturate(200%) brightness(1.08);
+            -webkit-backdrop-filter: blur(40px) saturate(200%) brightness(1.08);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            box-shadow:
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+                inset 0 -1px 2px rgba(255, 255, 255, 0.06),
+                0 28px 70px rgba(0, 0, 0, 0.85);
+        }
+
+        /* Botão Flutuante de Ajustes Liquid Glass (Oculto até Duplo Clique) */
+        #menu-toggle-btn {
+            width: 46px;
+            height: 46px;
             border-radius: 9999px;
-            background: rgba(34, 34, 38, 0.84);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, 0.14);
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.68) translateY(-8px);
+            transition:
+                opacity 0.36s cubic-bezier(0.32, 0.72, 0, 1),
+                transform 0.44s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.25s ease,
+                background 0.25s ease;
+        }
+
+        #menu-toggle-btn.peek-visible,
+        body:not(.hud-hidden) #menu-toggle-btn {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1) translateY(0);
+        }
+
+        #menu-toggle-btn:active {
+            transform: scale(0.90) !important;
+        }
+
+        /* Anel sutil de 4s ao redor do botão quando despertado por duplo toque */
+        @keyframes liquidCountdown {
+            from { stroke-dashoffset: 0; }
+            to { stroke-dashoffset: 138.2; }
+        }
+        #menu-toggle-btn .peek-ring-circle {
+            opacity: 0;
+        }
+        body.hud-hidden #menu-toggle-btn.peek-visible .peek-ring-circle {
+            opacity: 1;
+            animation: liquidCountdown 4s linear forwards;
+        }
+
+        /* Ícones dentro das cápsulas Liquid Glass */
+        .ios-icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.26);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+            transition: transform 0.18s cubic-bezier(0.32, 0.72, 0, 1),
+                        background-color 0.22s ease,
+                        border-color 0.22s ease,
+                        box-shadow 0.22s ease;
+        }
+        .ios-icon-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
         }
         .ios-icon-btn:active {
-            transform: scale(0.91);
+            transform: scale(0.89);
+            background: rgba(255, 255, 255, 0.24);
+        }
+        .ios-icon-btn.glass-active {
+            background: rgba(255, 255, 255, 0.22);
+            border-color: rgba(255, 255, 255, 0.42);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.55),
+                0 0 16px rgba(255, 255, 255, 0.16);
         }
 
         .ios-pill-btn {
-            background: rgba(34, 34, 38, 0.84);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            transition: transform 0.15s ease, background-color 0.2s ease;
+            background: linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.20) 0%,
+                rgba(255, 255, 255, 0.07) 50%,
+                rgba(255, 255, 255, 0.14) 100%
+            );
+            backdrop-filter: blur(30px) saturate(210%) brightness(1.1);
+            -webkit-backdrop-filter: blur(30px) saturate(210%) brightness(1.1);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            box-shadow:
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
+                inset 0 -1px 1.5px rgba(255, 255, 255, 0.08),
+                0 12px 30px rgba(0, 0, 0, 0.58);
+            transition: transform 0.18s cubic-bezier(0.32, 0.72, 0, 1),
+                        background 0.22s ease,
+                        border-color 0.22s ease;
         }
         .ios-pill-btn:active {
-            transform: scale(0.95);
+            transform: scale(0.94);
         }
 
-        /* Customização do Range Slider */
+        /* Customização do Range Slider Liquid Glass */
+        input[type="range"]#clock-size-slider {
+            background: rgba(255, 255, 255, 0.18);
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+        }
         input[type="range"]#clock-size-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 22px;
-            height: 22px;
+            width: 24px;
+            height: 24px;
             border-radius: 50%;
-            background: #ffffff;
+            background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e4e4e7 70%, #d4d4d8 100%);
+            border: 1px solid rgba(255, 255, 255, 0.9);
             cursor: pointer;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55), inset 0 1px 2px #ffffff;
         }
         input[type="range"]#clock-size-slider::-moz-range-thumb {
-            width: 22px;
-            height: 22px;
+            width: 24px;
+            height: 24px;
             border-radius: 50%;
-            background: #ffffff;
+            background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e4e4e7 70%, #d4d4d8 100%);
             cursor: pointer;
-            border: none;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55), inset 0 1px 2px #ffffff;
         }
 
         /* Aviso de rotação caso esteja na vertical */
@@ -571,7 +737,7 @@
         }
     </style>
 </head>
-<body class="bg-black text-white overflow-hidden select-none">
+<body class="bg-black text-white overflow-hidden select-none hud-hidden">
 
     <!-- Aviso de Orientação Horizontal -->
     <div id="portrait-hint" class="hidden fixed inset-0 z-[100] bg-black/95 backdrop-blur-xl flex-col items-center justify-center p-8 text-center">
@@ -604,24 +770,29 @@
     <!-- Container Raiz -->
     <div id="standby-root" class="relative w-full h-full bg-black overflow-hidden">
 
-        <!-- BOTÃO FIXO DE CONTROLE DO MENU (SEMPRE ACESSÍVEL NO CANTO SUPERIOR ESQUERDO) -->
+        <!-- BOTÃO LIQUID GLASS DE AJUSTES (SURGE APENAS COM DUPLO CLIQUE POR 4 SEGUNDOS) -->
         <button type="button" id="menu-toggle-btn"
             style="top: max(14px, var(--safe-top)); left: max(16px, var(--safe-left));"
-            class="fixed z-50 ios-icon-btn shadow-xl text-white/90 hover:text-white"
-            aria-label="Abrir ou fechar menu">
-            <i id="menu-toggle-icon" class="fa-solid fa-sliders text-sm"></i>
+            class="fixed z-50 liquid-glass-surface flex items-center justify-center text-white"
+            aria-label="Abrir ou fechar ajustes">
+            <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 46 46">
+                <circle class="peek-ring-circle" cx="23" cy="23" r="22" fill="none"
+                    stroke="rgba(255, 255, 255, 0.65)" stroke-width="1.6" stroke-linecap="round"
+                    stroke-dasharray="138.2" stroke-dashoffset="0" />
+            </svg>
+            <i id="menu-toggle-icon" class="fa-solid fa-sliders text-[15px] drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]"></i>
         </button>
 
-        <!-- BARRA SUPERIOR DE ÍCONES (COMPACTA, SEM TEXTO) -->
+        <!-- BARRA SUPERIOR LIQUID GLASS (DOCK CÁPSULA iOS 27) -->
         <header id="top-hud"
-            style="top: max(14px, var(--safe-top)); left: calc(max(16px, var(--safe-left)) + 48px); right: max(16px, var(--safe-right));"
+            style="top: max(14px, var(--safe-top)); left: calc(max(16px, var(--safe-left)) + 56px); right: max(16px, var(--safe-right));"
             class="hud-controls hud-controls-top fixed z-40 flex items-center justify-between pointer-events-none">
 
-            <div class="flex items-center gap-2 pointer-events-auto">
+            <div class="liquid-glass-surface p-1.5 rounded-full flex items-center gap-1.5 pointer-events-auto">
                 <!-- Wake Lock (Tela Sempre Ligada) -->
                 <button type="button" id="wakelock-btn" class="ios-icon-btn relative" title="Tela Sempre Ligada" aria-label="Tela Sempre Ligada">
-                    <i class="fa-solid fa-sun text-sm text-zinc-300" id="wakelock-icon"></i>
-                    <span id="wakelock-dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-zinc-500"></span>
+                    <i class="fa-solid fa-sun text-sm text-zinc-200" id="wakelock-icon"></i>
+                    <span id="wakelock-dot" class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
                 </button>
 
                 <!-- Modo Noturno (Red Tint) -->
@@ -631,24 +802,26 @@
 
                 <!-- Alarme / Timer -->
                 <button type="button" id="alarm-modal-btn" class="ios-icon-btn relative" title="Alarme e Timer" aria-label="Alarme e Timer">
-                    <i class="fa-solid fa-bell text-sm text-orange-400"></i>
-                    <span id="alarm-active-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-orange-400"></span>
+                    <i class="fa-solid fa-bell text-sm text-amber-300"></i>
+                    <span id="alarm-active-dot" class="hidden absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_6px_#fbbf24]"></span>
                 </button>
+
+                <span class="w-[1px] h-5 bg-white/15 mx-0.5"></span>
 
                 <!-- Dica PWA Tela de Início -->
                 <button type="button" id="pwa-help-btn" class="ios-icon-btn" title="Adicionar à Tela de Início" aria-label="Adicionar à Tela de Início">
-                    <i class="fa-solid fa-arrow-up-from-bracket text-sm text-sky-400"></i>
+                    <i class="fa-solid fa-arrow-up-from-bracket text-sm text-sky-300"></i>
                 </button>
 
                 <!-- Tela Cheia -->
                 <button type="button" id="fullscreen-btn" class="ios-icon-btn" title="Tela Cheia" aria-label="Tela Cheia">
-                    <i class="fa-solid fa-expand text-sm text-zinc-200"></i>
+                    <i class="fa-solid fa-expand text-sm text-white/90"></i>
                 </button>
             </div>
 
-            <!-- Indicador de Hora / Data discreto à direita -->
-            <div class="hidden sm:flex items-center gap-2 pointer-events-auto px-3 py-1.5 rounded-full bg-zinc-900/75 border border-white/10">
-                <span id="hud-date-badge" class="text-[11px] font-semibold tracking-wider text-zinc-300 uppercase">QUA., 16 DE DEZ.</span>
+            <!-- Indicador de Data em Cápsula Liquid Glass -->
+            <div class="hidden sm:flex items-center gap-2 pointer-events-auto px-4 py-2 rounded-full liquid-glass-surface">
+                <span id="hud-date-badge" class="text-[11px] font-semibold tracking-wider text-white/90 uppercase drop-shadow-sm">QUA., 16 DE DEZ.</span>
             </div>
         </header>
 
@@ -900,52 +1073,68 @@
                             </div>
                         </div>
 
+                        <!-- RELÓGIO 8: DIN CONDENSED BOLD -->
+                        <div class="clock-face-slide bg-black" data-clock-style="8">
+                            <div id="din-group" class="clock-design-box din-group-box din-font" data-base-w="852" data-base-h="380">
+                                <div class="din-date-corner">
+                                    <span id="din-weekday" style="color: #ffffff;">QUA</span>
+                                    <span id="din-daynum" style="color: rgba(255,255,255,0.46);">16</span>
+                                </div>
+
+                                <div class="din-time-row">
+                                    <span id="din-time" class="din-time-digits" style="color: #ffffff;">12:00</span>
+                                    <button type="button" id="din-ampm" class="din-ampm-label bg-transparent border-0 p-0" style="color: #ffffff;" title="Alternar formato 12h / 24h">PM</button>
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
 
-                <!-- Indicador lateral direito dos 8 mostradores -->
+                <!-- Indicador lateral direito dos 9 mostradores em Cápsula Liquid Glass -->
                 <div id="clock-style-dots"
                     style="right: max(14px, var(--safe-right));"
-                    class="hud-controls hud-controls-right absolute top-1/2 -translate-y-1/2 flex flex-col gap-2 z-30">
+                    class="hud-controls hud-controls-right absolute top-1/2 -translate-y-1/2 liquid-glass-surface px-2 py-3 rounded-full flex flex-col items-center gap-1.5 z-30">
                     <button type="button" data-style="0" class="w-2 h-4 rounded-full bg-white transition-all" aria-label="Float Overlap"></button>
-                    <button type="button" data-style="1" class="w-2 h-2 rounded-full bg-white/30 transition-all" aria-label="Digital + Info"></button>
-                    <button type="button" data-style="2" class="w-2 h-2 rounded-full bg-white/30 transition-all" aria-label="Analógico Retangular"></button>
-                    <button type="button" data-style="3" class="w-2 h-2 rounded-full bg-white/30 transition-all" aria-label="Editorial"></button>
-                    <button type="button" data-style="4" class="w-2 h-2 rounded-full bg-white/30 transition-all" aria-label="Solar Neon"></button>
-                    <button type="button" data-style="5" class="w-2 h-2 rounded-full bg-white/30 transition-all" aria-label="Ultra-Fino"></button>
-                    <button type="button" data-style="6" class="w-2 h-2 rounded-full bg-white/30 transition-all" aria-label="Analógico Circular"></button>
-                    <button type="button" data-style="7" class="w-2 h-2 rounded-full bg-white/30 transition-all" aria-label="Split Flip"></button>
+                    <button type="button" data-style="1" class="w-2 h-2 rounded-full bg-white/35 transition-all" aria-label="Digital + Info"></button>
+                    <button type="button" data-style="2" class="w-2 h-2 rounded-full bg-white/35 transition-all" aria-label="Analógico Retangular"></button>
+                    <button type="button" data-style="3" class="w-2 h-2 rounded-full bg-white/35 transition-all" aria-label="Editorial"></button>
+                    <button type="button" data-style="4" class="w-2 h-2 rounded-full bg-white/35 transition-all" aria-label="Solar Neon"></button>
+                    <button type="button" data-style="5" class="w-2 h-2 rounded-full bg-white/35 transition-all" aria-label="Ultra-Fino"></button>
+                    <button type="button" data-style="6" class="w-2 h-2 rounded-full bg-white/35 transition-all" aria-label="Analógico Circular"></button>
+                    <button type="button" data-style="7" class="w-2 h-2 rounded-full bg-white/35 transition-all" aria-label="Split Flip"></button>
+                    <button type="button" data-style="8" class="w-2 h-2 rounded-full bg-white/35 transition-all" aria-label="DIN Condensed Bold"></button>
                 </div>
 
-                <!-- Controle Discreto Inferior do Mostrador: Nome + Botão de Paleta + Botão de Tamanho -->
-                <div class="hud-controls hud-controls-bottom absolute bottom-9 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2.5 w-[92vw] max-w-md">
-                    <!-- Gaveta Expansível com Slider Largo de Margem de Segurança -->
-                    <div id="clock-size-drawer" class="hidden w-full ios-pill-btn px-4 py-3 rounded-2xl shadow-2xl flex-col gap-2">
-                        <div class="flex items-center justify-between text-[11px] font-semibold text-white/80">
+                <!-- Controle Discreto Inferior do Mostrador (Liquid Glass iOS 27) -->
+                <div class="hud-controls hud-controls-bottom absolute bottom-10 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2.5 w-[92vw] max-w-md">
+                    <!-- Gaveta Expansível Liquid Glass com Slider Largo de Margem de Segurança -->
+                    <div id="clock-size-drawer" class="hidden w-full liquid-glass-surface px-5 py-3.5 rounded-3xl flex-col gap-2.5">
+                        <div class="flex items-center justify-between text-[11px] font-semibold text-white/90">
                             <span class="flex items-center gap-1.5">
-                                <i class="fa-solid fa-up-right-and-down-left-from-center text-orange-400"></i>
+                                <i class="fa-solid fa-up-right-and-down-left-from-center text-amber-300"></i>
                                 Escala do Relógio
                             </span>
-                            <span id="clock-margin-label" class="font-mono text-white/65">Margem: 40px</span>
+                            <span id="clock-margin-label" class="font-mono text-white/75 bg-white/10 px-2 py-0.5 rounded-full">Margem: 40px</span>
                         </div>
                         <div class="flex items-center gap-3">
-                            <i class="fa-solid fa-compress text-xs text-white/50"></i>
-                            <input type="range" id="clock-size-slider" min="0" max="100" value="72" class="w-full h-2 bg-white/20 rounded-lg appearance-none cursor-pointer accent-white">
-                            <i class="fa-solid fa-expand text-xs text-white/90"></i>
+                            <i class="fa-solid fa-compress text-xs text-white/60"></i>
+                            <input type="range" id="clock-size-slider" min="0" max="100" value="72" class="w-full h-2 rounded-full appearance-none cursor-pointer">
+                            <i class="fa-solid fa-expand text-xs text-white"></i>
                         </div>
                     </div>
 
-                    <!-- Pílulas Principais: Cor e Tamanho -->
-                    <div class="flex items-center gap-2">
-                        <button type="button" id="cycle-palette-btn" class="ios-pill-btn px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-2.5 shadow-lg" title="Trocar cor do mostrador">
-                            <span id="palette-swatch-dot" class="w-3.5 h-3.5 rounded-full border border-white/40" style="background: #ff523b;"></span>
-                            <span id="clock-style-name">Float • Coral</span>
-                            <i class="fa-solid fa-palette text-white/70 text-xs"></i>
+                    <!-- Dock Inferior Unificado: Cor e Tamanho -->
+                    <div class="liquid-glass-surface p-1.5 rounded-full flex items-center gap-1.5">
+                        <button type="button" id="cycle-palette-btn" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition text-xs font-semibold flex items-center gap-2.5" title="Trocar cor do mostrador">
+                            <span id="palette-swatch-dot" class="w-3.5 h-3.5 rounded-full border border-white/60 shadow-sm" style="background: #ff523b;"></span>
+                            <span id="clock-style-name" class="drop-shadow-sm">Float • Coral</span>
+                            <i class="fa-solid fa-palette text-white/75 text-xs"></i>
                         </button>
 
-                        <button type="button" id="toggle-size-drawer-btn" class="ios-pill-btn px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-2 shadow-lg" title="Personalizar tamanho do relógio">
-                            <i class="fa-solid fa-up-right-and-down-left-from-center text-white/85 text-xs"></i>
-                            <span>Tamanho</span>
+                        <button type="button" id="toggle-size-drawer-btn" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition text-xs font-semibold flex items-center gap-2" title="Personalizar tamanho do relógio">
+                            <i class="fa-solid fa-up-right-and-down-left-from-center text-white/90 text-xs"></i>
+                            <span class="drop-shadow-sm">Tamanho</span>
                         </button>
                     </div>
                 </div>
@@ -970,17 +1159,16 @@
                 <!-- Legenda & Botões da Galeria -->
                 <div style="bottom: max(38px, var(--safe-bottom)); left: max(26px, var(--safe-left)); right: max(26px, var(--safe-right));"
                      class="absolute z-20 flex items-end justify-between">
-                    <div class="drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-                        <div class="text-xs uppercase tracking-widest text-white/75 font-semibold">Memórias</div>
-                        <div id="photo-caption" class="text-base sm:text-lg font-bold text-white">Horizonte Alpino</div>
+                    <div class="drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] pointer-events-none">
+                        <div class="text-[11px] font-bold uppercase tracking-widest text-white/70">Em Destaque</div>
+                        <div id="photo-caption" class="text-lg sm:text-xl font-bold text-white">Vale de Yosemite</div>
                     </div>
-
-                    <div class="hud-controls flex items-center gap-2">
+                    <div class="hud-controls flex items-center gap-2 liquid-glass-surface p-1.5 rounded-full">
                         <button type="button" id="next-photo-btn" class="ios-icon-btn" title="Próxima foto" aria-label="Próxima foto">
                             <i class="fa-solid fa-forward text-xs"></i>
                         </button>
                         <label for="photo-upload-input" class="ios-icon-btn cursor-pointer" title="Escolher fotos da galeria" aria-label="Escolher fotos">
-                            <i class="fa-solid fa-images text-xs text-sky-400"></i>
+                            <i class="fa-solid fa-images text-xs text-sky-300"></i>
                         </label>
                         <input type="file" id="photo-upload-input" accept="image/*" multiple class="hidden">
                     </div>
@@ -989,75 +1177,79 @@
 
         </main>
 
-        <!-- BARRA INFERIOR DE NAVEGAÇÃO (3 TELAS) -->
+        <!-- BARRA INFERIOR DE NAVEGAÇÃO (3 TELAS) EM CÁPSULA LIQUID GLASS -->
         <nav id="bottom-nav"
-            style="bottom: max(12px, var(--safe-bottom));"
-            class="hud-controls hud-controls-bottom fixed left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5 px-3 py-1 rounded-full">
-            <button type="button" data-screen="0" class="nav-dot w-2 h-2 rounded-full bg-white/35 transition-all" aria-label="Widgets"></button>
-            <button type="button" data-screen="1" class="nav-dot w-6 h-2 rounded-full bg-white transition-all" aria-label="Relógios Fullscreen"></button>
-            <button type="button" data-screen="2" class="nav-dot w-2 h-2 rounded-full bg-white/35 transition-all" aria-label="Fotos"></button>
+            style="bottom: max(10px, var(--safe-bottom));"
+            class="hud-controls hud-controls-bottom fixed left-1/2 -translate-x-1/2 z-40 liquid-glass-surface flex items-center gap-2.5 px-3.5 py-1.5 rounded-full">
+            <button type="button" data-screen="0" class="nav-dot w-2 h-2 rounded-full bg-white/40 transition-all" aria-label="Widgets"></button>
+            <button type="button" data-screen="1" class="nav-dot w-6 h-2 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)] transition-all" aria-label="Relógios Fullscreen"></button>
+            <button type="button" data-screen="2" class="nav-dot w-2 h-2 rounded-full bg-white/40 transition-all" aria-label="Fotos"></button>
         </nav>
 
-        <!-- MODAL: ALARME & TIMER -->
-        <div id="alarm-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xl items-center justify-center p-4">
-            <div class="w-full max-w-md bg-zinc-900 border border-white/15 rounded-3xl p-6 shadow-2xl">
+        <!-- MODAL: ALARME & TIMER (LIQUID GLASS SHEET) -->
+        <div id="alarm-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-md items-center justify-center p-4">
+            <div class="w-full max-w-md liquid-glass-sheet rounded-[34px] p-6">
                 <div class="flex items-center justify-between mb-5">
                     <div class="flex items-center gap-2.5">
-                        <i class="fa-solid fa-bell text-orange-400 text-lg"></i>
-                        <h3 class="text-lg font-bold">Alarme & Timer StandBy</h3>
+                        <span class="w-8 h-8 rounded-full bg-amber-400/20 border border-amber-300/30 flex items-center justify-center">
+                            <i class="fa-solid fa-bell text-amber-300 text-sm"></i>
+                        </span>
+                        <h3 class="text-lg font-bold tracking-tight">Alarme & Timer</h3>
                     </div>
-                    <button type="button" id="close-alarm-modal" class="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white">
+                    <button type="button" id="close-alarm-modal" class="ios-icon-btn text-white/75 hover:text-white">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
 
                 <div class="space-y-4">
-                    <div class="p-4 rounded-2xl bg-zinc-950 border border-white/10 flex items-center justify-between">
+                    <div class="p-4 rounded-3xl bg-white/[0.06] border border-white/15 flex items-center justify-between">
                         <div>
-                            <div class="text-xs text-zinc-400 uppercase font-semibold">Despertador</div>
+                            <div class="text-[11px] text-white/60 uppercase font-semibold tracking-wider">Despertador</div>
                             <input type="time" id="alarm-time-input" value="07:00" class="mt-1 bg-transparent text-3xl font-bold text-white focus:outline-none">
                         </div>
                         <label class="relative inline-flex items-center cursor-pointer">
                             <input type="checkbox" id="alarm-toggle" class="sr-only peer">
-                            <div class="w-12 h-7 bg-zinc-700 rounded-full peer peer-checked:bg-[#30d158] after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:after:translate-x-5"></div>
+                            <div class="w-12 h-7 bg-white/15 border border-white/15 rounded-full peer peer-checked:bg-[#30d158] after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:after:translate-x-5"></div>
                         </label>
                     </div>
 
-                    <div class="p-4 rounded-2xl bg-zinc-950 border border-white/10">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs text-zinc-400 uppercase font-semibold">Timer Rápido</span>
-                            <span id="timer-display" class="text-lg font-mono font-bold text-orange-400">00:00</span>
+                    <div class="p-4 rounded-3xl bg-white/[0.06] border border-white/15">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-[11px] text-white/60 uppercase font-semibold tracking-wider">Timer Rápido</span>
+                            <span id="timer-display" class="text-lg font-mono font-bold text-amber-300">00:00</span>
                         </div>
                         <div class="grid grid-cols-4 gap-2">
-                            <button type="button" data-timer-sec="60" class="timer-preset py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold">1 min</button>
-                            <button type="button" data-timer-sec="300" class="timer-preset py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold">5 min</button>
-                            <button type="button" data-timer-sec="900" class="timer-preset py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold">15 min</button>
-                            <button type="button" id="timer-cancel-btn" class="py-2 rounded-xl bg-red-500/20 text-red-400 text-xs font-semibold">Parar</button>
+                            <button type="button" data-timer-sec="60" class="timer-preset py-2 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/10 text-xs font-semibold transition">1 min</button>
+                            <button type="button" data-timer-sec="300" class="timer-preset py-2 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/10 text-xs font-semibold transition">5 min</button>
+                            <button type="button" data-timer-sec="900" class="timer-preset py-2 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/10 text-xs font-semibold transition">15 min</button>
+                            <button type="button" id="timer-cancel-btn" class="py-2 rounded-2xl bg-red-500/25 border border-red-400/30 text-red-300 text-xs font-semibold transition">Parar</button>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- MODAL: ADICIONAR À TELA DE INÍCIO (PWA IPHONE) -->
-        <div id="pwa-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xl items-center justify-center p-4">
-            <div class="w-full max-w-md bg-zinc-900 border border-white/15 rounded-3xl p-6 shadow-2xl">
+        <!-- MODAL: ADICIONAR À TELA DE INÍCIO (LIQUID GLASS SHEET) -->
+        <div id="pwa-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-md items-center justify-center p-4">
+            <div class="w-full max-w-md liquid-glass-sheet rounded-[34px] p-6">
                 <div class="flex items-center justify-between mb-4">
                     <div class="flex items-center gap-2.5">
-                        <i class="fa-solid fa-mobile-screen text-sky-400 text-lg"></i>
-                        <h3 class="text-lg font-bold">Usar em Tela 100% Cheia</h3>
+                        <span class="w-8 h-8 rounded-full bg-sky-400/20 border border-sky-300/30 flex items-center justify-center">
+                            <i class="fa-solid fa-mobile-screen text-sky-300 text-sm"></i>
+                        </span>
+                        <h3 class="text-lg font-bold tracking-tight">Tela 100% Cheia</h3>
                     </div>
-                    <button type="button" id="close-pwa-modal" class="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white">
+                    <button type="button" id="close-pwa-modal" class="ios-icon-btn text-white/75 hover:text-white">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
-                <p class="text-sm text-zinc-300 leading-relaxed mb-4">
-                    No Safari do iPhone, instale este app na Tela de Início para remover a barra de endereço e rodar em tela cheia de ponta a ponta:
+                <p class="text-sm text-white/80 leading-relaxed mb-4">
+                    No Safari do iPhone, adicione este app à Tela de Início para remover as barras do navegador e usar em tela cheia OLED:
                 </p>
-                <ol class="space-y-2.5 text-xs text-zinc-300 bg-zinc-950 p-4 rounded-2xl border border-white/10">
-                    <li class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-full bg-sky-500/20 text-sky-400 font-bold flex items-center justify-center">1</span> Toque no botão <strong>Compartilhar</strong> (<i class="fa-solid fa-arrow-up-from-bracket text-sky-400"></i>) do Safari.</li>
-                    <li class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-full bg-sky-500/20 text-sky-400 font-bold flex items-center justify-center">2</span> Role para baixo e selecione <strong>"Adicionar à Tela de Início"</strong>.</li>
-                    <li class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-full bg-sky-500/20 text-sky-400 font-bold flex items-center justify-center">3</span> Abra pelo ícone <strong>StandBy</strong> e coloque o iPhone deitado.</li>
+                <ol class="space-y-2.5 text-xs text-white/85 bg-white/[0.06] p-4 rounded-3xl border border-white/15">
+                    <li class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-full bg-sky-400/25 text-sky-300 font-bold flex items-center justify-center">1</span> Toque em <strong>Compartilhar</strong> (<i class="fa-solid fa-arrow-up-from-bracket text-sky-300"></i>) no Safari.</li>
+                    <li class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-full bg-sky-400/25 text-sky-300 font-bold flex items-center justify-center">2</span> Selecione <strong>"Adicionar à Tela de Início"</strong>.</li>
+                    <li class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-full bg-sky-400/25 text-sky-300 font-bold flex items-center justify-center">3</span> Abra pelo ícone <strong>StandBy</strong> com o iPhone deitado.</li>
                 </ol>
             </div>
         </div>
@@ -1092,11 +1284,13 @@
 
             function updateWakeLockUI(active) {
                 if (active) {
-                    wakelockDot.className = 'absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#30d158] shadow-[0_0_8px_#30d158]';
+                    wakelockDot.className = 'absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#30d158] shadow-[0_0_8px_#30d158]';
                     wakelockIcon.className = 'fa-solid fa-sun text-sm text-[#30d158]';
+                    wakelockBtn.classList.add('glass-active');
                 } else {
-                    wakelockDot.className = 'absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-zinc-500';
-                    wakelockIcon.className = 'fa-solid fa-sun text-sm text-zinc-400';
+                    wakelockDot.className = 'absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-zinc-500';
+                    wakelockIcon.className = 'fa-solid fa-sun text-sm text-zinc-300';
+                    wakelockBtn.classList.remove('glass-active');
                 }
             }
 
@@ -1153,20 +1347,46 @@
             requestScreenWakeLock();
 
             // ------------------------------------------------------------------------
-            // 2. CONTROLE EXPLÍCITO DO MENU (SEM CONFLITO COM TOQUE NO RELÓGIO)
+            // 2. BOTÃO DE AJUSTES OCULTO (SURGE POR 4S COM DUPLO CLIQUE) + MENU LIQUID GLASS
             // ------------------------------------------------------------------------
             const menuToggleBtn = document.getElementById('menu-toggle-btn');
             const menuToggleIcon = document.getElementById('menu-toggle-icon');
             let hudTimer = null;
+            let peekTimer = null;
+
+            function hideSettingsButtonPeek() {
+                clearTimeout(peekTimer);
+                menuToggleBtn.classList.remove('peek-visible');
+            }
+
+            function revealSettingsButtonFor4s() {
+                if (!document.body.classList.contains('hud-hidden')) return;
+                clearTimeout(peekTimer);
+                // Reinicia a animação do anel de 4 segundos caso já esteja visível
+                menuToggleBtn.classList.remove('peek-visible');
+                void menuToggleBtn.offsetWidth;
+                menuToggleBtn.classList.add('peek-visible');
+
+                peekTimer = setTimeout(() => {
+                    if (document.body.classList.contains('hud-hidden')) {
+                        menuToggleBtn.classList.remove('peek-visible');
+                    }
+                }, 4000);
+            }
 
             function setMenuOpen(open) {
+                clearTimeout(peekTimer);
                 if (open) {
+                    menuToggleBtn.classList.add('peek-visible');
                     document.body.classList.remove('hud-hidden');
-                    menuToggleIcon.className = 'fa-solid fa-xmark text-base';
+                    menuToggleIcon.className = 'fa-solid fa-xmark text-base drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]';
                     resetHudAutoHide();
                 } else {
                     document.body.classList.add('hud-hidden');
-                    menuToggleIcon.className = 'fa-solid fa-sliders text-sm';
+                    menuToggleBtn.classList.remove('peek-visible');
+                    menuToggleIcon.className = 'fa-solid fa-sliders text-[15px] drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]';
+                    sizeDrawer?.classList.add('hidden');
+                    sizeDrawer?.classList.remove('flex');
                     clearTimeout(hudTimer);
                 }
             }
@@ -1177,7 +1397,7 @@
                     if (!document.body.classList.contains('hud-hidden')) {
                         setMenuOpen(false);
                     }
-                }, 6500);
+                }, 7000);
             }
 
             menuToggleBtn.addEventListener('click', (e) => {
@@ -1201,7 +1421,7 @@
             nightModeBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 document.body.classList.toggle('night-mode');
-                nightModeBtn.classList.toggle('border-red-500/60');
+                nightModeBtn.classList.toggle('glass-active');
             });
 
             const pwaModal = document.getElementById('pwa-modal');
@@ -1401,11 +1621,20 @@
                     { name: 'Flip • Coral', primary: '#ff644e', accent: '#ff644e', swatch: '#ff644e' },
                     { name: 'Flip • Azul', primary: '#7ca5f8', accent: '#7ca5f8', swatch: '#7ca5f8' },
                     { name: 'Flip • Menta', primary: '#30d158', accent: '#30d158', swatch: '#30d158' }
+                ],
+                // 8: DIN Condensed Bold
+                [
+                    { name: 'DIN • Branco Puro', primary: '#ffffff', muted: 'rgba(255,255,255,0.46)', swatch: '#ffffff' },
+                    { name: 'DIN • Laranja', primary: '#ff9f0a', muted: 'rgba(255,255,255,0.46)', swatch: '#ff9f0a' },
+                    { name: 'DIN • Coral', primary: '#ff523b', muted: 'rgba(255,255,255,0.46)', swatch: '#ff523b' },
+                    { name: 'DIN • Azul Céu', primary: '#7ca5f8', muted: 'rgba(255,255,255,0.46)', swatch: '#7ca5f8' },
+                    { name: 'DIN • Verde', primary: '#30d158', muted: 'rgba(255,255,255,0.46)', swatch: '#30d158' }
                 ]
             ];
 
             let currentClockStyle = 0;
-            const paletteIndexByStyle = [0, 0, 0, 0, 0, 0, 0, 0];
+            const paletteIndexByStyle = CLOCK_PALETTES.map(() => 0);
+            let dinUse24h = false;
 
             const clocksTrack = document.getElementById('clocks-vertical-track');
             const clockStyleDots = document.querySelectorAll('#clock-style-dots button');
@@ -1443,6 +1672,11 @@
                     document.getElementById('flip-hours').style.color = pal.primary;
                     document.getElementById('flip-minutes').style.color = pal.primary;
                     document.getElementById('flip-ampm').style.color = pal.accent;
+                } else if (currentClockStyle === 8) {
+                    document.getElementById('din-time').style.color = pal.primary;
+                    document.getElementById('din-ampm').style.color = pal.primary;
+                    document.getElementById('din-weekday').style.color = pal.primary;
+                    document.getElementById('din-daynum').style.color = pal.muted;
                 }
             }
 
@@ -1479,6 +1713,12 @@
                 e.stopPropagation();
                 isFahrenheit = !isFahrenheit;
                 e.currentTarget.textContent = isFahrenheit ? '75°' : '24°';
+            });
+
+            // Alternar 12h / 24h ao tocar em AM/PM no relógio DIN Condensed
+            document.getElementById('din-ampm').addEventListener('click', (e) => {
+                e.stopPropagation();
+                dinUse24h = !dinUse24h;
             });
 
             // ------------------------------------------------------------------------
@@ -1737,6 +1977,18 @@
                 document.getElementById('flip-minutes').textContent = mStr;
                 document.getElementById('flip-ampm').textContent = h24 >= 12 ? 'PM' : 'AM';
 
+                // Relógio 8: DIN Condensed Bold
+                const dinAmPmEl = document.getElementById('din-ampm');
+                if (dinUse24h) {
+                    document.getElementById('din-time').textContent = `${hStr24}:${mStr}`;
+                    dinAmPmEl.textContent = '24H';
+                    dinAmPmEl.style.opacity = '0.38';
+                } else {
+                    document.getElementById('din-time').textContent = `${h12}:${mStr}`;
+                    dinAmPmEl.textContent = h24 >= 12 ? 'PM' : 'AM';
+                    dinAmPmEl.style.opacity = '1';
+                }
+
                 // Relógio da Foto
                 document.getElementById('photo-clock-time').textContent = `${hStr24}:${mStr}`;
 
@@ -1753,6 +2005,8 @@
                 document.getElementById('editorial-date').textContent = `${wdLong}, ${dayNum} DE ${monthLong}`;
                 document.getElementById('solar-date').textContent = `${dayNum} ${monthShort}`;
                 document.getElementById('flip-weekday').textContent = wdShort;
+                document.getElementById('din-weekday').textContent = wdShort;
+                document.getElementById('din-daynum').textContent = pad2(dayNum);
                 document.getElementById('photo-clock-date').textContent = `${wdShort}, ${dayNum} ${monthShort}`;
                 document.getElementById('w-cal-weekday').textContent = wdLong;
                 document.getElementById('w-cal-day').textContent = String(dayNum);
@@ -1799,8 +2053,8 @@
                 screensTrack.style.transform = `translateX(-${currentScreen * 100}%)`;
                 navDots.forEach((dot, i) => {
                     dot.className = i === currentScreen
-                        ? 'nav-dot w-6 h-2 rounded-full bg-white transition-all'
-                        : 'nav-dot w-2 h-2 rounded-full bg-white/35 transition-all';
+                        ? 'nav-dot w-6 h-2 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)] transition-all'
+                        : 'nav-dot w-2 h-2 rounded-full bg-white/40 transition-all';
                 });
             }
 
@@ -1929,18 +2183,50 @@
                 handleGestureEnd(e.clientX, e.clientY);
             });
 
-            // Clique direto no palco do relógio: se menu estiver aberto, fecha; senão alterna o estilo
-            document.getElementById('clock-viewport-stage').addEventListener('click', (e) => {
-                if (dragMoved) {
-                    dragMoved = false;
+            // Detecção de Duplo Toque / Duplo Clique (Mobile Touch + Desktop Mouse) para revelar o botão por 4s
+            let lastTapTime = 0;
+            let lastTapX = 0;
+            let lastTapY = 0;
+
+            standbyRoot.addEventListener('pointerup', (e) => {
+                if (dragMoved) return;
+                if (e.target.closest('button, input, label, #clock-size-drawer, #alarm-modal, #pwa-modal, #top-hud, #bottom-nav, #clock-style-dots')) {
                     return;
                 }
-                if (e.target.closest('button, input')) return;
+
+                // Se o menu completo estiver aberto, um toque simples fora fecha o menu
                 if (!document.body.classList.contains('hud-hidden')) {
                     setMenuOpen(false);
+                    lastTapTime = 0;
                     return;
                 }
-                setClockStyle(currentClockStyle + 1);
+
+                const now = performance.now();
+                const dist = Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY);
+
+                if (now - lastTapTime < 340 && dist < 48) {
+                    revealSettingsButtonFor4s();
+                    lastTapTime = 0;
+                } else {
+                    lastTapTime = now;
+                    lastTapX = e.clientX;
+                    lastTapY = e.clientY;
+                }
+            });
+
+            // Fallback explícito para dblclick em navegadores desktop
+            standbyRoot.addEventListener('dblclick', (e) => {
+                if (e.target.closest('button, input, label, #clock-size-drawer, #alarm-modal, #pwa-modal')) return;
+                if (document.body.classList.contains('hud-hidden')) {
+                    revealSettingsButtonFor4s();
+                }
+            });
+
+            // Clique simples no relógio NÃO troca mais o mostrador (previne toques acidentais)
+            document.getElementById('clock-viewport-stage').addEventListener('click', () => {
+                if (dragMoved) {
+                    dragMoved = false;
+                }
             });
 
             // ------------------------------------------------------------------------
