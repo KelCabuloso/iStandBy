@@ -265,17 +265,119 @@
             pointer-events: auto;
         }
 
-        /* Escalas Calibradas para iPhone 17 Base Landscape (852x393 OLED / 19.5:9) */
-        .giant-digits-editorial {
-            font-size: clamp(11rem, 74vh, 27vw);
-            line-height: 0.85;
-            letter-spacing: -0.03em;
-            transform: scaleY(1.16);
+        /* =====================================================================
+           ABORDAGEM DE GRUPO UNIFICADO (AUTO-SCALE PROPORCIONAL)
+           Cada relógio digital é desenhado em uma caixa base fixa perfeita e
+           escalonado como um bloco único para caber 100% na tela sem desalinhar ":"
+           ===================================================================== */
+        .clock-scale-stage {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
         }
 
-        .giant-digits-solar {
-            font-size: clamp(11rem, 74vh, 27vw);
-            line-height: 0.85;
+        .clock-design-box {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform-origin: center center;
+            will-change: transform;
+        }
+
+        /* 1. Float Overlap (Design Base: 820 x 350 px) */
+        .float-design-box {
+            width: 820px;
+            height: 350px;
+            position: relative;
+            font-family: 'Fredoka', -apple-system, sans-serif;
+            font-weight: 700;
+            font-size: 315px;
+            line-height: 1;
+            letter-spacing: -0.05em;
+        }
+        .float-design-box .f-char {
+            mix-blend-mode: screen;
+            display: inline-block;
+        }
+        .float-design-box .f-overlap {
+            margin-left: -34px;
+        }
+        .float-design-box .f-colons {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            gap: 48px;
+            mix-blend-mode: screen;
+            pointer-events: none;
+        }
+        .float-design-box .f-dot {
+            width: 36px;
+            height: 36px;
+            border-radius: 9999px;
+            display: block;
+        }
+
+        /* 2. Digital + Info (Design Base: 820 x 350 px) */
+        .diginfo-design-box {
+            width: 820px;
+            height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+        }
+        .diginfo-clock-cluster {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-weight: 800;
+            font-size: 270px;
+            line-height: 1;
+            letter-spacing: -0.05em;
+            transform: scaleX(0.86);
+            transform-origin: left center;
+        }
+        .diginfo-colons {
+            display: inline-flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 44px;
+            margin: 0 14px;
+        }
+        .diginfo-dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 9999px;
+            background-color: currentColor;
+            display: block;
+        }
+
+        /* 4. Editorial (Design Base: 780 x 320 px) */
+        .editorial-design-box {
+            width: 780px;
+            height: 320px;
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 255px;
+            line-height: 1;
+            letter-spacing: -0.03em;
+        }
+
+        /* 5. Solar Neon (Design Base: 820 x 320 px) */
+        .solar-design-box {
+            width: 820px;
+            height: 320px;
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-weight: 900;
+            font-size: 250px;
+            line-height: 1;
             letter-spacing: -0.05em;
         }
 
@@ -577,65 +679,64 @@
             <!-- ===================================================================== -->
             <section id="clock-screen" class="main-screen flex flex-col items-center justify-center relative cursor-pointer p-0" aria-label="Relógios Fullscreen">
 
-                <!-- 1. FLOAT OVERLAP (Fiel à Referência 2: Dígitos gigantes sobrepostos com mesclagem translúcida) -->
-                <div class="clock-variant active-clock p-0" data-variant="0">
-                    <svg id="float-overlap-svg" viewBox="0 0 852 393" preserveAspectRatio="xMidYMid meet" class="w-full h-full max-w-full max-h-full select-none">
-                        <g font-family="'Fredoka', -apple-system, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">
-                            <!-- Dígito H1 -->
-                            <text id="float-d1" x="148" y="202" font-size="375" fill="#ff523b" style="mix-blend-mode: screen;">1</text>
-                            <!-- Dígito H2 (sobrepõe H1) -->
-                            <text id="float-d2" x="312" y="202" font-size="375" fill="#ff7a68" style="mix-blend-mode: screen;">2</text>
-                            <!-- Dígito M1 -->
-                            <text id="float-d3" x="532" y="202" font-size="375" fill="#ff523b" style="mix-blend-mode: screen;">3</text>
-                            <!-- Dígito M2 (sobrepõe M1) -->
-                            <text id="float-d4" x="716" y="202" font-size="375" fill="#ff7a68" style="mix-blend-mode: screen;">0</text>
-                            <!-- Dois pontos circulares translúcidos sobrepostos aos dígitos -->
-                            <g id="float-colon-group" style="mix-blend-mode: screen;">
-                                <circle id="float-dot-top" cx="426" cy="136" r="31" fill="#e8b8b0" fill-opacity="0.88"/>
-                                <circle id="float-dot-bot" cx="426" cy="256" r="31" fill="#e8b8b0" fill-opacity="0.88"/>
-                            </g>
-                        </g>
-                    </svg>
+                <!-- 1. FLOAT OVERLAP (Grupo Unificado Auto-Scaled) -->
+                <div class="clock-variant active-clock" data-variant="0">
+                    <div class="clock-scale-stage">
+                        <div class="clock-design-box float-design-box select-none" data-base-w="820" data-base-h="350">
+                            <div class="flex items-center">
+                                <span id="float-d1" class="f-char" style="color: #ff523b;">1</span>
+                                <span id="float-d2" class="f-char f-overlap" style="color: #ff7a68;">2</span>
+                            </div>
+                            <div class="flex items-center ml-[22px]">
+                                <span id="float-d3" class="f-char" style="color: #ff523b;">3</span>
+                                <span id="float-d4" class="f-char f-overlap" style="color: #ff7a68;">0</span>
+                            </div>
+                            <div class="f-colons">
+                                <span id="float-dot-top" class="f-dot" style="background: rgba(232, 184, 176, 0.88);"></span>
+                                <span id="float-dot-bot" class="f-dot" style="background: rgba(232, 184, 176, 0.88);"></span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- 2. DIGITAL + INFO (Fiel à Referência 1: Relógio condensado gigante à esquerda + Data/Clima/Alarme à direita) -->
+                <!-- 2. DIGITAL + INFO (Grupo Unificado Auto-Scaled) -->
                 <div class="clock-variant" data-variant="1">
-                    <div class="w-full h-full flex items-center justify-between px-3 sm:px-6">
-                        <!-- Lado Esquerdo (~74%): Dígitos gigantes estilo SF Pro Rounded/Condensed -->
-                        <div class="w-[74%] h-full flex items-center justify-center overflow-hidden">
-                            <svg id="diginfo-svg" viewBox="0 0 620 393" preserveAspectRatio="xMidYMid meet" class="w-full h-full select-none">
-                                <g id="diginfo-text-group" fill="#79a6f6" font-family="'Inter', -apple-system, sans-serif" font-weight="800" text-anchor="middle" dominant-baseline="central">
-                                    <text id="diginfo-hours" x="148" y="200" font-size="338" letter-spacing="-14" transform="scale(0.86, 1.08)" transform-origin="148 200">2</text>
-                                    <circle cx="268" cy="138" r="24"/>
-                                    <circle cx="268" cy="256" r="24"/>
-                                    <text id="diginfo-mins" x="454" y="200" font-size="338" letter-spacing="-14" transform="scale(0.86, 1.08)" transform-origin="454 200">37</text>
-                                </g>
-                            </svg>
-                        </div>
-
-                        <!-- Coluna Direita (~24%): Data + Temperatura no topo | Sino + Próximo Alarme embaixo -->
-                        <div class="w-[24%] h-[78%] flex flex-col justify-between items-start pl-2 sm:pl-4 select-none">
-                            <!-- Topo Direito: QUA 16 + Temperatura -->
-                            <div class="text-left">
-                                <div class="text-xl sm:text-3xl font-bold tracking-tight leading-tight">
-                                    <span id="diginfo-weekday" style="color: #79a6f6;">QUA</span>
-                                    <span id="diginfo-daynum" class="text-white ml-1">16</span>
-                                </div>
-                                <button type="button" id="diginfo-temp-btn" class="text-2xl sm:text-4xl font-bold text-white leading-tight mt-0.5 hover:opacity-80 transition" title="Toque para alternar °C / °F">
-                                    24°
-                                </button>
+                    <div class="clock-scale-stage">
+                        <div class="clock-design-box diginfo-design-box select-none" data-base-w="820" data-base-h="350">
+                            <!-- Bloco Esquerdo: Horas + Dois Pontos + Minutos perfeitamente alinhados -->
+                            <div id="diginfo-text-group" class="diginfo-clock-cluster" style="color: #79a6f6;">
+                                <span id="diginfo-hours">2</span>
+                                <span class="diginfo-colons">
+                                    <span class="diginfo-dot"></span>
+                                    <span class="diginfo-dot"></span>
+                                </span>
+                                <span id="diginfo-mins">37</span>
                             </div>
 
-                            <!-- Base Direita: Sino colorido + Horário do Alarme -->
-                            <div id="diginfo-alarm-box" class="flex flex-col items-start gap-1">
-                                <i id="diginfo-alarm-icon" class="fa-solid fa-bell text-base sm:text-xl" style="color: #79a6f6;"></i>
-                                <span id="diginfo-alarm-time" class="text-lg sm:text-2xl font-bold text-white tracking-tight leading-none">07:00</span>
+                            <!-- Coluna Direita: Data + Temperatura no topo | Sino + Alarme na base -->
+                            <div class="w-[195px] h-[245px] flex flex-col justify-between items-start">
+                                <div class="text-left">
+                                    <div class="text-[32px] font-bold tracking-tight leading-tight">
+                                        <span id="diginfo-weekday" style="color: #79a6f6;">QUA</span>
+                                        <span id="diginfo-daynum" class="text-white ml-1.5">16</span>
+                                    </div>
+                                    <button type="button" id="diginfo-temp-btn" class="text-[40px] font-bold text-white leading-tight mt-0.5 hover:opacity-80 transition" title="Toque para alternar °C / °F">
+                                        24°
+                                    </button>
+                                </div>
+
+                                <div id="diginfo-alarm-box" class="flex flex-col items-start gap-1.5">
+                                    <i id="diginfo-alarm-icon" class="fa-solid fa-bell text-[22px]" style="color: #79a6f6;"></i>
+                                    <span id="diginfo-alarm-time" class="text-[28px] font-bold text-white tracking-tight leading-none">07:00</span>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- 3. ANALÓGICO RETANGULAR EDGE-TO-EDGE (Fiel à Referência 3: Traços radiais até as 4 bordas da tela) -->
+                <div class="clock-variant p-0" data-variant="2">
+                    <svg id="rect-analog-svg" viewBox="0 0 852 393" preserveAspectRatio="xMidYMid slice" class="w-full h-full block select-none">
                 <div class="clock-variant p-0" data-variant="2">
                     <svg id="rect-analog-svg" viewBox="0 0 852 393" preserveAspectRatio="xMidYMid slice" class="w-full h-full select-none">
                         <!-- Traços radiais de 60 minutos e 12 horas projetados até as 4 bordas retangulares -->
@@ -681,41 +782,45 @@
                     </svg>
                 </div>
 
-                <!-- 4. DIGITAL CLÁSSICO EDITORIAL (Serifada Alta) -->
+                <!-- 4. DIGITAL CLÁSSICO EDITORIAL (Grupo Unificado Auto-Scaled) -->
                 <div class="clock-variant" data-variant="3">
-                    <div class="absolute top-4 sm:top-6 left-8 sm:left-14 flex items-center gap-2 text-xs sm:text-sm font-medium tracking-widest uppercase text-white/55 pointer-events-none">
+                    <div style="bottom: var(--safe-bottom); left: var(--safe-left);" class="fixed flex items-center gap-2 text-xs sm:text-sm font-medium tracking-widest uppercase text-white/55 pointer-events-none pb-1 pl-2">
                         <i class="fa-solid fa-cloud-sun text-amber-300"></i>
                         <span>São Paulo 24°</span>
                     </div>
-                    <div class="absolute top-4 sm:top-6 right-8 sm:right-14 flex items-center gap-3 text-xs sm:text-sm font-medium tracking-widest uppercase text-white/65 pointer-events-none">
+                    <div style="bottom: var(--safe-bottom); right: var(--safe-right);" class="fixed flex items-center gap-3 text-xs sm:text-sm font-medium tracking-widest uppercase text-white/65 pointer-events-none pb-1 pr-2">
                         <span id="editorial-alarm-badge" class="hidden items-center gap-1 text-orange-400">
                             <i class="fa-solid fa-bell text-xs"></i> <span class="alarm-sync-text">07:00</span>
                         </span>
                         <span class="date-sync-full">QUA., 16 DE DEZ.</span>
                     </div>
 
-                    <div id="editorial-digits-box" class="font-editorial font-normal giant-digits-editorial select-none flex items-baseline justify-center transition-all duration-500">
-                        <span class="sync-hh">09</span>
-                        <span class="mx-1 sm:mx-3 opacity-55 font-light">:</span>
-                        <span class="sync-mm">41</span>
+                    <div class="clock-scale-stage">
+                        <div id="editorial-digits-box" class="clock-design-box editorial-design-box select-none transition-colors duration-500" data-base-w="780" data-base-h="320" data-stretch-y="1.12">
+                            <span class="sync-hh">09</span>
+                            <span class="mx-4 opacity-55 font-light -translate-y-[14px] inline-block">:</span>
+                            <span class="sync-mm">41</span>
+                        </div>
                     </div>
                 </div>
 
-                <!-- 5. DIGITAL SOLAR / NEON GLOW -->
+                <!-- 5. DIGITAL SOLAR / NEON GLOW (Grupo Unificado Auto-Scaled) -->
                 <div class="clock-variant" data-variant="4">
-                    <div class="absolute top-4 sm:top-6 left-8 sm:left-14 flex items-center gap-3 text-xs sm:text-sm font-semibold tracking-wider uppercase text-white/60 pointer-events-none">
+                    <div style="bottom: var(--safe-bottom); left: var(--safe-left);" class="fixed flex items-center gap-3 text-xs sm:text-sm font-semibold tracking-wider uppercase text-white/60 pointer-events-none pb-1 pl-2">
                         <span class="date-sync-full">QUA., 16 DE DEZ.</span>
                         <span>•</span>
                         <span class="text-emerald-400 flex items-center gap-1"><i class="fa-solid fa-bolt"></i> <span class="battery-sync-text">84%</span></span>
                     </div>
 
-                    <div class="flex items-baseline justify-center select-none">
-                        <div id="solar-digits-box" class="font-solar font-black giant-digits-solar flex items-center justify-center transition-all duration-500">
-                            <span class="sync-hh">09</span>
-                            <span class="opacity-75 mx-0.5">:</span>
-                            <span class="sync-mm">41</span>
+                    <div class="clock-scale-stage">
+                        <div class="clock-design-box solar-design-box select-none" data-base-w="820" data-base-h="320">
+                            <div id="solar-digits-box" class="flex items-center justify-center transition-all duration-500">
+                                <span class="sync-hh">09</span>
+                                <span class="opacity-75 mx-1 -translate-y-[16px] inline-block">:</span>
+                                <span class="sync-mm">41</span>
+                            </div>
+                            <span id="solar-seconds-badge" class="font-mono text-[42px] font-bold ml-4 self-end mb-[46px] opacity-75 transition-colors duration-500">00</span>
                         </div>
-                        <span id="solar-seconds-badge" class="font-mono text-2xl sm:text-4xl font-bold ml-2 sm:ml-3 opacity-75 transition-colors duration-500">00</span>
                     </div>
                 </div>
 
@@ -1099,16 +1204,16 @@
                 document.getElementById('palette-swatch-dot').style.background = pal.swatch;
 
                 if (currentClockVariant === 0) {
-                    // Float Overlap
-                    document.getElementById('float-d1').setAttribute('fill', pal.c1);
-                    document.getElementById('float-d2').setAttribute('fill', pal.c2);
-                    document.getElementById('float-d3').setAttribute('fill', pal.c1);
-                    document.getElementById('float-d4').setAttribute('fill', pal.c2);
-                    document.getElementById('float-dot-top').setAttribute('fill', pal.dot);
-                    document.getElementById('float-dot-bot').setAttribute('fill', pal.dot);
+                    // Float Overlap (HTML/CSS)
+                    document.getElementById('float-d1').style.color = pal.c1;
+                    document.getElementById('float-d2').style.color = pal.c2;
+                    document.getElementById('float-d3').style.color = pal.c1;
+                    document.getElementById('float-d4').style.color = pal.c2;
+                    document.getElementById('float-dot-top').style.background = pal.dot;
+                    document.getElementById('float-dot-bot').style.background = pal.dot;
                 } else if (currentClockVariant === 1) {
-                    // Digital + Info
-                    document.getElementById('diginfo-text-group').setAttribute('fill', pal.color);
+                    // Digital + Info (HTML/CSS)
+                    document.getElementById('diginfo-text-group').style.color = pal.color;
                     document.getElementById('diginfo-weekday').style.color = pal.color;
                     document.getElementById('diginfo-alarm-icon').style.color = pal.color;
                 } else if (currentClockVariant === 2) {
@@ -1247,8 +1352,6 @@
                 const digHoursEl = document.getElementById('diginfo-hours');
                 if (digHoursEl.textContent !== hNoPad) {
                     digHoursEl.textContent = hNoPad;
-                    digHoursEl.setAttribute('x', hNoPad.length === 1 ? '176' : '142');
-                    digHoursEl.setAttribute('transform-origin', hNoPad.length === 1 ? '176 200' : '142 200');
                 }
                 document.getElementById('diginfo-mins').textContent = mm;
 
@@ -1424,6 +1527,31 @@
 
             // Aplica paleta inicial
             applyClockPalette();
+
+            // ------------------------------------------------------------------------
+            // AUTO-SCALE UNIFORME DOS GRUPOS DIGITAIS (MANTÉM ":" E NÚMEROS TRAVADOS)
+            // ------------------------------------------------------------------------
+            function scaleClockGroups() {
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+                // Desconta safe-areas laterais (Dynamic Island) e margem superior/inferior
+                const availW = Math.max(280, vw - 56);
+                const availH = Math.max(180, vh - 36);
+
+                document.querySelectorAll('.clock-design-box').forEach(box => {
+                    const baseW = Number(box.dataset.baseW) || 820;
+                    const baseH = Number(box.dataset.baseH) || 350;
+                    const stretchY = Number(box.dataset.stretchY) || 1;
+                    const scale = Math.min(availW / baseW, availH / (baseH * stretchY));
+                    box.style.transform = stretchY !== 1
+                        ? `scale(${scale.toFixed(4)}, ${(scale * stretchY).toFixed(4)})`
+                        : `scale(${scale.toFixed(4)})`;
+                });
+            }
+
+            scaleClockGroups();
+            window.addEventListener('resize', scaleClockGroups);
+            window.addEventListener('orientationchange', () => setTimeout(scaleClockGroups, 120));
 
             // Toque longo (Long Press) para trocar paleta de cor + Toque curto para avançar mostrador
             const clockScreen = document.getElementById('clock-screen');
