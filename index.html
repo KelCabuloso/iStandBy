@@ -105,7 +105,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Serif+Display&family=Fredoka:wght@600;700&family=Inter:wght@300;400;500;600;700;800;900&family=Oswald:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Serif+Display&family=Fredoka:wght@600;700&family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Oswald:wght@700&display=swap" rel="stylesheet">
 
     <style>
         :root {
@@ -497,21 +497,20 @@
         }
 
         .din-group-box {
-            width: 852px;
-            height: 380px;
+            width: 840px;
+            height: 360px;
             position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding-top: 18px;
-            padding-right: 42px;
+            padding: 0 44px 0 0;
         }
 
         .din-date-corner {
             position: absolute;
-            top: 20px;
-            right: 26px;
-            font-size: 44px;
+            top: 24px;
+            right: 14px;
+            font-size: 40px;
             line-height: 1;
             letter-spacing: 0.01em;
             text-transform: uppercase;
@@ -523,11 +522,12 @@
             align-items: baseline;
             justify-content: center;
             white-space: nowrap;
+            will-change: transform;
         }
 
         .din-time-digits {
-            font-size: 326px;
-            line-height: 0.84;
+            font-size: 385px;
+            line-height: 1;
             letter-spacing: -0.012em;
             font-variant-numeric: tabular-nums;
             transition: color 0.3s ease;
@@ -544,6 +544,38 @@
         }
         .din-ampm-label:active {
             opacity: 0.65;
+        }
+
+        /* ===================================================================== */
+        /* ESTILO 9: SF UI DISPLAY (ULTRA LIGHT 100 ATÉ BLACK 900 CENTRALIZADO)  */
+        /* ===================================================================== */
+        .sfui-group-box {
+            width: 840px;
+            height: 360px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .sfui-time-text {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'SF UI Display', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+            font-weight: 100;
+            font-size: 252px;
+            line-height: 1;
+            letter-spacing: -0.025em;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            transition: color 0.3s ease, font-weight 0.2s ease;
+        }
+
+        .sfui-colon {
+            display: inline-block;
+            transform: translateY(-0.07em);
+            margin: 0 0.02em;
         }
 
         @keyframes pulseColon {
@@ -703,12 +735,14 @@
             transform: scale(0.94);
         }
 
-        /* Customização do Range Slider Liquid Glass */
-        input[type="range"]#clock-size-slider {
+        /* Customização dos Range Sliders Liquid Glass */
+        input[type="range"]#clock-size-slider,
+        input[type="range"]#clock-weight-slider {
             background: rgba(255, 255, 255, 0.18);
             box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
         }
-        input[type="range"]#clock-size-slider::-webkit-slider-thumb {
+        input[type="range"]#clock-size-slider::-webkit-slider-thumb,
+        input[type="range"]#clock-weight-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
             width: 24px;
@@ -719,7 +753,8 @@
             cursor: pointer;
             box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55), inset 0 1px 2px #ffffff;
         }
-        input[type="range"]#clock-size-slider::-moz-range-thumb {
+        input[type="range"]#clock-size-slider::-moz-range-thumb,
+        input[type="range"]#clock-weight-slider::-moz-range-thumb {
             width: 24px;
             height: 24px;
             border-radius: 50%;
@@ -1075,15 +1110,24 @@
 
                         <!-- RELÓGIO 8: DIN CONDENSED BOLD -->
                         <div class="clock-face-slide bg-black" data-clock-style="8">
-                            <div id="din-group" class="clock-design-box din-group-box din-font" data-base-w="852" data-base-h="380">
+                            <div id="din-group" class="clock-design-box din-group-box din-font" data-base-w="840" data-base-h="360">
                                 <div class="din-date-corner">
                                     <span id="din-weekday" style="color: #ffffff;">QUA</span>
                                     <span id="din-daynum" style="color: rgba(255,255,255,0.46);">16</span>
                                 </div>
 
-                                <div class="din-time-row">
-                                    <span id="din-time" class="din-time-digits" style="color: #ffffff;">12:00</span>
+                                <div id="din-time-row" class="din-time-row">
+                                    <span class="din-time-digits"><span id="din-time" style="color: #ffffff;">12:00</span><span id="din-baseline-probe" style="display:inline-block;width:0;height:0;margin:0;padding:0;border:0;vertical-align:baseline;"></span></span>
                                     <button type="button" id="din-ampm" class="din-ampm-label bg-transparent border-0 p-0" style="color: #ffffff;" title="Alternar formato 12h / 24h">PM</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- RELÓGIO 9: SF UI DISPLAY (ULTRA LIGHT ATÉ BLACK CENTRALIZADO) -->
+                        <div class="clock-face-slide bg-black" data-clock-style="9">
+                            <div id="sfui-group" class="clock-design-box sfui-group-box" data-base-w="840" data-base-h="360">
+                                <div id="sfui-time" class="sfui-time-text" style="color: #ffffff; font-weight: 100;">
+                                    <span id="sfui-hours">12</span><span class="sfui-colon">:</span><span id="sfui-minutes">00</span>
                                 </div>
                             </div>
                         </div>
@@ -1091,7 +1135,7 @@
                     </div>
                 </div>
 
-                <!-- Indicador lateral direito dos 9 mostradores em Cápsula Liquid Glass -->
+                <!-- Indicador lateral direito dos 10 mostradores em Cápsula Liquid Glass -->
                 <div id="clock-style-dots"
                     style="right: max(14px, var(--safe-right));"
                     class="hud-controls hud-controls-right absolute top-1/2 -translate-y-1/2 liquid-glass-surface px-2 py-3 rounded-full flex flex-col items-center gap-1.5 z-30">
@@ -1104,10 +1148,27 @@
                     <button type="button" data-style="6" class="w-2 h-2 rounded-full bg-white/35 transition-all" aria-label="Analógico Circular"></button>
                     <button type="button" data-style="7" class="w-2 h-2 rounded-full bg-white/35 transition-all" aria-label="Split Flip"></button>
                     <button type="button" data-style="8" class="w-2 h-2 rounded-full bg-white/35 transition-all" aria-label="DIN Condensed Bold"></button>
+                    <button type="button" data-style="9" class="w-2 h-2 rounded-full bg-white/35 transition-all" aria-label="SF UI Display"></button>
                 </div>
 
                 <!-- Controle Discreto Inferior do Mostrador (Liquid Glass iOS 27) -->
                 <div class="hud-controls hud-controls-bottom absolute bottom-10 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2.5 w-[92vw] max-w-md">
+                    <!-- Gaveta Expansível Liquid Glass com Seletor de Peso SF UI Display (Ultra Light a Black) -->
+                    <div id="clock-weight-drawer" class="hidden w-full liquid-glass-surface px-5 py-3.5 rounded-3xl flex-col gap-2.5">
+                        <div class="flex items-center justify-between text-[11px] font-semibold text-white/90">
+                            <span class="flex items-center gap-1.5">
+                                <i class="fa-solid fa-font text-sky-300"></i>
+                                Peso da Fonte (SF UI Display)
+                            </span>
+                            <span id="clock-weight-label" class="font-mono text-white/85 bg-white/10 px-2.5 py-0.5 rounded-full">Ultra Light • 100</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs font-extralight text-white/65 select-none">Aa</span>
+                            <input type="range" id="clock-weight-slider" min="0" max="8" step="1" value="0" class="w-full h-2 rounded-full appearance-none cursor-pointer">
+                            <span class="text-xs font-black text-white select-none">Aa</span>
+                        </div>
+                    </div>
+
                     <!-- Gaveta Expansível Liquid Glass com Slider Largo de Margem de Segurança -->
                     <div id="clock-size-drawer" class="hidden w-full liquid-glass-surface px-5 py-3.5 rounded-3xl flex-col gap-2.5">
                         <div class="flex items-center justify-between text-[11px] font-semibold text-white/90">
@@ -1124,12 +1185,17 @@
                         </div>
                     </div>
 
-                    <!-- Dock Inferior Unificado: Cor e Tamanho -->
+                    <!-- Dock Inferior Unificado: Cor, Peso (SF Display) e Tamanho -->
                     <div class="liquid-glass-surface p-1.5 rounded-full flex items-center gap-1.5">
                         <button type="button" id="cycle-palette-btn" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition text-xs font-semibold flex items-center gap-2.5" title="Trocar cor do mostrador">
                             <span id="palette-swatch-dot" class="w-3.5 h-3.5 rounded-full border border-white/60 shadow-sm" style="background: #ff523b;"></span>
                             <span id="clock-style-name" class="drop-shadow-sm">Float • Coral</span>
                             <i class="fa-solid fa-palette text-white/75 text-xs"></i>
+                        </button>
+
+                        <button type="button" id="toggle-weight-drawer-btn" class="hidden px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition text-xs font-semibold items-center gap-2" title="Escolher peso da fonte (Ultra Light até Black)">
+                            <i class="fa-solid fa-font text-sky-300 text-xs"></i>
+                            <span id="weight-pill-text" class="drop-shadow-sm">Ultra Light</span>
                         </button>
 
                         <button type="button" id="toggle-size-drawer-btn" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition text-xs font-semibold flex items-center gap-2" title="Personalizar tamanho do relógio">
@@ -1387,6 +1453,8 @@
                     menuToggleIcon.className = 'fa-solid fa-sliders text-[15px] drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]';
                     sizeDrawer?.classList.add('hidden');
                     sizeDrawer?.classList.remove('flex');
+                    weightDrawer?.classList.add('hidden');
+                    weightDrawer?.classList.remove('flex');
                     clearTimeout(hudTimer);
                 }
             }
@@ -1406,7 +1474,7 @@
                 setMenuOpen(isClosed);
             });
 
-            document.querySelectorAll('header button, nav button, #clock-style-dots button, #cycle-palette-btn, #toggle-size-drawer-btn, #clock-size-slider').forEach(el => {
+            document.querySelectorAll('header button, nav button, #clock-style-dots button, #cycle-palette-btn, #toggle-size-drawer-btn, #toggle-weight-drawer-btn, #clock-size-slider, #clock-weight-slider').forEach(el => {
                 el.addEventListener('click', () => {
                     if (!document.body.classList.contains('hud-hidden')) {
                         resetHudAutoHide();
@@ -1499,6 +1567,92 @@
                 clockSizeSlider.value = String(clockSizePercent);
             }
 
+            // Compensa a métrica de descender exagerada da fonte nativa DINCondensed-Bold no iOS
+            let cachedDinInkMetrics = null;
+
+            function measureDinInkRatios(fontFamily) {
+                try {
+                    const c = document.createElement('canvas');
+                    const W = 220, H = 200;
+                    c.width = W;
+                    c.height = H;
+                    const ctx = c.getContext('2d');
+                    if (!ctx) return { ascentRatio: 0.715, descentRatio: 0.0 };
+
+                    const testSize = 100;
+                    const baseY = 145;
+                    ctx.clearRect(0, 0, W, H);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.textBaseline = 'alphabetic';
+                    ctx.font = `700 ${testSize}px ${fontFamily}`;
+                    ctx.fillText('12:00', 10, baseY);
+
+                    const data = ctx.getImageData(0, 0, W, H).data;
+                    let minY = H, maxY = 0;
+                    for (let y = 0; y < H; y++) {
+                        const rowOffset = y * W * 4;
+                        for (let x = 0; x < W; x++) {
+                            if (data[rowOffset + x * 4 + 3] > 25) {
+                                if (y < minY) minY = y;
+                                if (y > maxY) maxY = y;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (minY <= maxY) {
+                        return {
+                            ascentRatio: (baseY - minY) / testSize,
+                            descentRatio: (maxY - baseY) / testSize
+                        };
+                    }
+                } catch (e) {}
+                return { ascentRatio: 0.715, descentRatio: 0.0 };
+            }
+
+            function calibrateDinVerticalCenter() {
+                const groupEl = document.getElementById('din-group');
+                const rowEl = document.getElementById('din-time-row');
+                const timeEl = document.getElementById('din-time');
+                const probeEl = document.getElementById('din-baseline-probe');
+                if (!groupEl || !rowEl || !timeEl || !probeEl) return;
+
+                const comp = window.getComputedStyle(timeEl);
+                const fontSize = parseFloat(comp.fontSize) || 385;
+                const fontFamily = comp.fontFamily || "'DINCondensed-Bold', 'DIN Condensed', sans-serif";
+
+                if (!cachedDinInkMetrics || cachedDinInkMetrics.fontFamily !== fontFamily) {
+                    const ratios = measureDinInkRatios(fontFamily);
+                    cachedDinInkMetrics = { fontFamily, ...ratios };
+                }
+
+                rowEl.style.transform = 'translateY(0px)';
+
+                const groupRect = groupEl.getBoundingClientRect();
+                const probeRect = probeEl.getBoundingClientRect();
+                if (!groupRect.height || !groupEl.offsetHeight) return;
+
+                const effectiveScaleY = groupRect.height / groupEl.offsetHeight;
+                if (effectiveScaleY <= 0.001) return;
+
+                const baselineLocalY = (probeRect.top - groupRect.top) / effectiveScaleY;
+                const inkAscent = cachedDinInkMetrics.ascentRatio * fontSize;
+                const inkDescent = cachedDinInkMetrics.descentRatio * fontSize;
+
+                const inkCenter = baselineLocalY - (inkAscent - inkDescent) / 2;
+                const targetCenter = groupEl.offsetHeight / 2;
+                const shiftY = targetCenter - inkCenter;
+
+                rowEl.style.transform = `translateY(${shiftY.toFixed(2)}px)`;
+            }
+
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => {
+                    cachedDinInkMetrics = null;
+                    calibrateDinVerticalCenter();
+                });
+            }
+
             function scaleClockGroups() {
                 const stageEl = document.getElementById('clock-viewport-stage');
                 const vw = (stageEl && stageEl.offsetWidth) ? stageEl.offsetWidth : window.innerWidth;
@@ -1525,11 +1679,17 @@
                         ? `scale(${scale.toFixed(4)}, ${(scale * stretchY).toFixed(4)})`
                         : `scale(${scale.toFixed(4)})`;
                 });
+
+                calibrateDinVerticalCenter();
             }
 
             toggleSizeDrawerBtn?.addEventListener('click', (e) => {
                 e.stopPropagation();
                 const isHidden = sizeDrawer.classList.contains('hidden');
+                if (isHidden) {
+                    weightDrawer?.classList.add('hidden');
+                    weightDrawer?.classList.remove('flex');
+                }
                 sizeDrawer.classList.toggle('hidden', !isHidden);
                 sizeDrawer.classList.toggle('flex', isHidden);
                 resetHudAutoHide();
@@ -1548,6 +1708,81 @@
                 scaleClockGroups();
                 resetHudAutoHide();
             });
+
+            // ------------------------------------------------------------------------
+            // 4B. PESO DA FONTE SF UI DISPLAY (ULTRA LIGHT 100 ATÉ BLACK 900)
+            // ------------------------------------------------------------------------
+            const SF_WEIGHTS = [
+                { weight: 100, label: 'Ultra Light', spacing: '-0.022em' },
+                { weight: 200, label: 'Thin',        spacing: '-0.025em' },
+                { weight: 300, label: 'Light',       spacing: '-0.028em' },
+                { weight: 400, label: 'Regular',     spacing: '-0.032em' },
+                { weight: 500, label: 'Medium',      spacing: '-0.035em' },
+                { weight: 600, label: 'Semibold',    spacing: '-0.038em' },
+                { weight: 700, label: 'Bold',        spacing: '-0.042em' },
+                { weight: 800, label: 'Heavy',       spacing: '-0.045em' },
+                { weight: 900, label: 'Black',       spacing: '-0.048em' }
+            ];
+
+            let sfWeightIdx = 0; // Padrão: Ultra Light (100)
+            try {
+                const savedW = localStorage.getItem('standby_sfui_weight_idx');
+                if (savedW !== null && !Number.isNaN(Number(savedW))) {
+                    sfWeightIdx = Math.max(0, Math.min(SF_WEIGHTS.length - 1, Number(savedW)));
+                }
+            } catch (e) {}
+
+            const weightDrawer = document.getElementById('clock-weight-drawer');
+            const toggleWeightDrawerBtn = document.getElementById('toggle-weight-drawer-btn');
+            const clockWeightSlider = document.getElementById('clock-weight-slider');
+            const clockWeightLabel = document.getElementById('clock-weight-label');
+            const weightPillText = document.getElementById('weight-pill-text');
+            const sfuiTimeEl = document.getElementById('sfui-time');
+
+            function applySfUiWeight() {
+                const item = SF_WEIGHTS[sfWeightIdx] || SF_WEIGHTS[0];
+                if (sfuiTimeEl) {
+                    sfuiTimeEl.style.fontWeight = String(item.weight);
+                    sfuiTimeEl.style.letterSpacing = item.spacing;
+                }
+                if (clockWeightLabel) {
+                    clockWeightLabel.textContent = `${item.label} • ${item.weight}`;
+                }
+                if (weightPillText) {
+                    weightPillText.textContent = item.label;
+                }
+                if (clockWeightSlider) {
+                    clockWeightSlider.value = String(sfWeightIdx);
+                }
+            }
+
+            toggleWeightDrawerBtn?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isHidden = weightDrawer.classList.contains('hidden');
+                if (isHidden) {
+                    sizeDrawer?.classList.add('hidden');
+                    sizeDrawer?.classList.remove('flex');
+                }
+                weightDrawer.classList.toggle('hidden', !isHidden);
+                weightDrawer.classList.toggle('flex', isHidden);
+                resetHudAutoHide();
+            });
+
+            weightDrawer?.addEventListener('click', (e) => e.stopPropagation());
+            weightDrawer?.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+            weightDrawer?.addEventListener('touchend', (e) => e.stopPropagation(), { passive: true });
+
+            clockWeightSlider?.addEventListener('input', (e) => {
+                e.stopPropagation();
+                sfWeightIdx = Number(e.target.value);
+                try {
+                    localStorage.setItem('standby_sfui_weight_idx', String(sfWeightIdx));
+                } catch (err) {}
+                applySfUiWeight();
+                resetHudAutoHide();
+            });
+
+            applySfUiWeight();
 
             window.addEventListener('resize', () => {
                 scaleClockGroups();
@@ -1629,6 +1864,15 @@
                     { name: 'DIN • Coral', primary: '#ff523b', muted: 'rgba(255,255,255,0.46)', swatch: '#ff523b' },
                     { name: 'DIN • Azul Céu', primary: '#7ca5f8', muted: 'rgba(255,255,255,0.46)', swatch: '#7ca5f8' },
                     { name: 'DIN • Verde', primary: '#30d158', muted: 'rgba(255,255,255,0.46)', swatch: '#30d158' }
+                ],
+                // 9: SF UI Display (Ultra Light até Black)
+                [
+                    { name: 'SF Display • Branco', primary: '#ffffff', swatch: '#ffffff' },
+                    { name: 'SF Display • Gelo', primary: '#bae6fd', swatch: '#38bdf8' },
+                    { name: 'SF Display • Champagne', primary: '#f3e5d0', swatch: '#f3e5d0' },
+                    { name: 'SF Display • Coral', primary: '#ff644e', swatch: '#ff644e' },
+                    { name: 'SF Display • Laranja', primary: '#ff9f0a', swatch: '#ff9f0a' },
+                    { name: 'SF Display • Verde', primary: '#30d158', swatch: '#30d158' }
                 ]
             ];
 
@@ -1677,6 +1921,8 @@
                     document.getElementById('din-ampm').style.color = pal.primary;
                     document.getElementById('din-weekday').style.color = pal.primary;
                     document.getElementById('din-daynum').style.color = pal.muted;
+                } else if (currentClockStyle === 9) {
+                    document.getElementById('sfui-time').style.color = pal.primary;
                 }
             }
 
@@ -1689,6 +1935,18 @@
                         ? 'w-2 h-4 rounded-full bg-white transition-all'
                         : 'w-2 h-2 rounded-full bg-white/30 transition-all';
                 });
+
+                // Exibe o botão de Peso da Fonte apenas no relógio SF UI Display
+                const isSfUi = currentClockStyle === 9;
+                if (toggleWeightDrawerBtn) {
+                    toggleWeightDrawerBtn.classList.toggle('hidden', !isSfUi);
+                    toggleWeightDrawerBtn.classList.toggle('flex', isSfUi);
+                }
+                if (!isSfUi && weightDrawer) {
+                    weightDrawer.classList.add('hidden');
+                    weightDrawer.classList.remove('flex');
+                }
+
                 applyCurrentPalette();
                 scaleClockGroups();
             }
@@ -1989,6 +2247,10 @@
                     dinAmPmEl.style.opacity = '1';
                 }
 
+                // Relógio 9: SF UI Display Centralizado
+                document.getElementById('sfui-hours').textContent = hStr24;
+                document.getElementById('sfui-minutes').textContent = mStr;
+
                 // Relógio da Foto
                 document.getElementById('photo-clock-time').textContent = `${hStr24}:${mStr}`;
 
@@ -2143,7 +2405,7 @@
             const standbyRoot = document.getElementById('standby-root');
 
             function handleGestureStart(x, y, target) {
-                if (target.closest('button, input, label, #clock-size-drawer, #alarm-modal, #pwa-modal')) return;
+                if (target.closest('button, input, label, #clock-size-drawer, #clock-weight-drawer, #alarm-modal, #pwa-modal')) return;
                 touchStartX = x;
                 touchStartY = y;
                 isSwiping = true;
@@ -2190,7 +2452,7 @@
 
             standbyRoot.addEventListener('pointerup', (e) => {
                 if (dragMoved) return;
-                if (e.target.closest('button, input, label, #clock-size-drawer, #alarm-modal, #pwa-modal, #top-hud, #bottom-nav, #clock-style-dots')) {
+                if (e.target.closest('button, input, label, #clock-size-drawer, #clock-weight-drawer, #alarm-modal, #pwa-modal, #top-hud, #bottom-nav, #clock-style-dots')) {
                     return;
                 }
 
@@ -2216,7 +2478,7 @@
 
             // Fallback explícito para dblclick em navegadores desktop
             standbyRoot.addEventListener('dblclick', (e) => {
-                if (e.target.closest('button, input, label, #clock-size-drawer, #alarm-modal, #pwa-modal')) return;
+                if (e.target.closest('button, input, label, #clock-size-drawer, #clock-weight-drawer, #alarm-modal, #pwa-modal')) return;
                 if (document.body.classList.contains('hud-hidden')) {
                     revealSettingsButtonFor4s();
                 }
