@@ -139,15 +139,34 @@
             filter: sepia(100%) saturate(950%) hue-rotate(-52deg) brightness(0.62) contrast(1.3);
         }
 
-        /* Ocultação suave dos controles HUD */
+        /* Controle de Brilho OLED via Alpha Hardware (zero custo de shader/filtro na GPU) + Pixel Shift */
+        :root {
+            --oled-opacity: 1;
+            --pixel-shift-x: 0px;
+            --pixel-shift-y: 0px;
+        }
+
+        /* Ocultação suave dos controles HUD + liberação de buffers de blur da GPU quando oculto */
         .hud-controls {
-            transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        visibility 0s linear 0s;
             opacity: 1;
+            visibility: visible;
             pointer-events: auto;
         }
         body.hud-hidden .hud-controls {
             opacity: 0 !important;
+            visibility: hidden !important;
             pointer-events: none !important;
+            transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        visibility 0s linear 0.36s;
+        }
+        body.hud-hidden .hud-controls.liquid-glass-surface,
+        body.hud-hidden .hud-controls .liquid-glass-surface {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
         }
         body.hud-hidden .hud-controls-top {
             transform: translateY(-14px);
@@ -168,6 +187,7 @@
             background-color: #000000;
             border-radius: 0px;
             box-shadow: 0 0 0 0px rgba(255, 255, 255, 0);
+            transform: translate3d(var(--pixel-shift-x), var(--pixel-shift-y), 0);
             transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1),
                         border-radius 0.5s cubic-bezier(0.32, 0.72, 0, 1),
                         box-shadow 0.5s cubic-bezier(0.32, 0.72, 0, 1);
@@ -184,13 +204,13 @@
                 0 30px 75px rgba(0, 0, 0, 0.92);
         }
 
-        /* Carrossel Horizontal de 3 Telas */
+        /* Carrossel Horizontal de 3 Telas (sem will-change permanente para economizar VRAM) */
         #screens-track {
             display: flex;
             width: 100%;
             height: 100%;
-            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-            will-change: transform;
+            opacity: var(--oled-opacity);
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
         }
 
         .main-screen {
@@ -209,7 +229,6 @@
             width: 100%;
             height: 100%;
             transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-            will-change: transform;
         }
 
         .clock-face-slide {
@@ -227,7 +246,6 @@
             position: relative;
             flex-shrink: 0;
             transform-origin: center center;
-            will-change: transform;
         }
 
         /* Pilha de Widgets */
@@ -522,7 +540,6 @@
             align-items: baseline;
             justify-content: center;
             white-space: nowrap;
-            will-change: transform;
         }
 
         .din-time-digits {
@@ -582,11 +599,16 @@
             0%, 100% { opacity: 0.95; }
             50% { opacity: 0.25; }
         }
+        /* Pausado por padrão para permitir queda da tela LTPO a 1Hz; só roda se visível e fora do Modo Eco */
         .colon-pulse {
             animation: pulseColon 1s ease-in-out infinite;
+            animation-play-state: paused;
+        }
+        body.thin-clock-visible:not(.eco-mode) .colon-pulse {
+            animation-play-state: running;
         }
 
-        /* Efeito Ken Burns nas fotos */
+        /* Efeito Ken Burns nas fotos — pausado quando fora da tela de fotos ou em Modo Eco */
         @keyframes kenBurns {
             0% { transform: scale(1) translate(0, 0); }
             50% { transform: scale(1.08) translate(-1.2%, -0.8%); }
@@ -594,6 +616,10 @@
         }
         .ken-burns-active {
             animation: kenBurns 22s ease-in-out infinite;
+            animation-play-state: paused;
+        }
+        body.photo-screen-visible:not(.eco-mode) .ken-burns-active {
+            animation-play-state: running;
         }
 
         /* Anel MagSafe */
@@ -737,12 +763,14 @@
 
         /* Customização dos Range Sliders Liquid Glass */
         input[type="range"]#clock-size-slider,
-        input[type="range"]#clock-weight-slider {
+        input[type="range"]#clock-weight-slider,
+        input[type="range"]#oled-brightness-slider {
             background: rgba(255, 255, 255, 0.18);
             box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
         }
         input[type="range"]#clock-size-slider::-webkit-slider-thumb,
-        input[type="range"]#clock-weight-slider::-webkit-slider-thumb {
+        input[type="range"]#clock-weight-slider::-webkit-slider-thumb,
+        input[type="range"]#oled-brightness-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
             width: 24px;
@@ -754,7 +782,8 @@
             box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55), inset 0 1px 2px #ffffff;
         }
         input[type="range"]#clock-size-slider::-moz-range-thumb,
-        input[type="range"]#clock-weight-slider::-moz-range-thumb {
+        input[type="range"]#clock-weight-slider::-moz-range-thumb,
+        input[type="range"]#oled-brightness-slider::-moz-range-thumb {
             width: 24px;
             height: 24px;
             border-radius: 50%;
@@ -833,6 +862,11 @@
                 <!-- Modo Noturno (Red Tint) -->
                 <button type="button" id="night-mode-btn" class="ios-icon-btn" title="Modo Noturno (Vermelho)" aria-label="Modo Noturno">
                     <i class="fa-solid fa-moon text-sm text-red-400"></i>
+                </button>
+
+                <!-- Economia de Energia & Brilho OLED -->
+                <button type="button" id="eco-modal-btn" class="ios-icon-btn glass-active relative" title="Economia OLED & Brilho" aria-label="Economia OLED">
+                    <i class="fa-solid fa-leaf text-sm text-[#30d158]" id="eco-btn-icon"></i>
                 </button>
 
                 <!-- Alarme / Timer -->
@@ -1320,6 +1354,71 @@
             </div>
         </div>
 
+        <!-- MODAL: ECONOMIA EXTREMA OLED & BRILHO (LIQUID GLASS SHEET) -->
+        <div id="eco-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-md items-center justify-center p-4">
+            <div class="w-full max-w-md liquid-glass-sheet rounded-[34px] p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-full bg-[#30d158]/20 border border-[#30d158]/35 flex items-center justify-center">
+                            <i class="fa-solid fa-leaf text-[#30d158] text-sm"></i>
+                        </span>
+                        <div>
+                            <h3 class="text-base font-bold tracking-tight leading-tight">Eficiência OLED & Energia</h3>
+                            <p id="eco-telemetry-badge" class="text-[11px] font-mono text-[#30d158]">LTPO Idle • 1 atualização/min</p>
+                        </div>
+                    </div>
+                    <button type="button" id="close-eco-modal" class="ios-icon-btn text-white/75 hover:text-white">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-3.5">
+                    <!-- Slider de Luminância OLED -->
+                    <div class="p-4 rounded-3xl bg-white/[0.06] border border-white/15">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-white/90 flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-half-stroke text-amber-300"></i>
+                                Luminância dos Pixels OLED
+                            </span>
+                            <span id="oled-brightness-label" class="text-xs font-mono text-white/80 bg-white/10 px-2 py-0.5 rounded-full">85%</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <i class="fa-regular fa-sun text-xs text-white/50"></i>
+                            <input type="range" id="oled-brightness-slider" min="15" max="100" step="5" value="85" class="w-full h-2 rounded-full appearance-none cursor-pointer">
+                            <i class="fa-solid fa-sun text-xs text-white"></i>
+                        </div>
+                        <p class="text-[11px] text-white/55 mt-2 leading-snug">
+                            Reduz a corrente elétrica dos subpixels acesos sem desligar o Wake Lock.
+                        </p>
+                    </div>
+
+                    <!-- Toggle Modo Eco LTPO (1Hz / Zero Animações Contínuas) -->
+                    <div class="px-4 py-3 rounded-3xl bg-white/[0.06] border border-white/15 flex items-center justify-between">
+                        <div class="pr-3">
+                            <div class="text-xs font-semibold text-white">Modo Eco LTPO (1Hz)</div>
+                            <div class="text-[11px] text-white/60">Dorme a CPU entre minutos e move ponteiros a 1Hz</div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                            <input type="checkbox" id="eco-mode-toggle" checked class="sr-only peer">
+                            <div class="w-11 h-6 bg-white/15 border border-white/15 rounded-full peer peer-checked:bg-[#30d158] after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                        </label>
+                    </div>
+
+                    <!-- Toggle Pixel Shift Anti Burn-in -->
+                    <div class="px-4 py-3 rounded-3xl bg-white/[0.06] border border-white/15 flex items-center justify-between">
+                        <div class="pr-3">
+                            <div class="text-xs font-semibold text-white">Proteção OLED (Pixel Shift)</div>
+                            <div class="text-[11px] text-white/60">Micro-deslocamento de 2px a cada minuto</div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                            <input type="checkbox" id="pixel-shift-toggle" checked class="sr-only peer">
+                            <div class="w-11 h-6 bg-white/15 border border-white/15 rounded-full peer peer-checked:bg-[#30d158] after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- BANNER DE ALARME TOCANDO -->
         <div id="alarm-ringing-banner" class="hidden fixed inset-0 z-[80] bg-black/90 backdrop-blur-xl flex-col items-center justify-center p-6 text-center">
             <div class="w-20 h-20 rounded-full bg-orange-500/20 border border-orange-400 flex items-center justify-center mb-4 animate-bounce">
@@ -1339,10 +1438,11 @@
             'use strict';
 
             // ------------------------------------------------------------------------
-            // 1. SCREEN WAKE LOCK API + FALLBACK DE VÍDEO SILENCIOSO
+            // 1. SCREEN WAKE LOCK NATIVO (ZERO CPU) + FALLBACK SOB DEMANDA
             // ------------------------------------------------------------------------
             let wakeLockSentinel = null;
             let wakeLockEnabled = true;
+            let fallbackVideoEl = null;
 
             const wakelockBtn = document.getElementById('wakelock-btn');
             const wakelockDot = document.getElementById('wakelock-dot');
@@ -1360,20 +1460,67 @@
                 }
             }
 
+            // Só cria fallback leve via stream de 1px se a API nativa Wake Lock falhar (ex: PWA antigo)
+            function startLowPowerFallbackKeepAwake() {
+                try {
+                    if (!fallbackVideoEl) {
+                        const c = document.createElement('canvas');
+                        c.width = 2;
+                        c.height = 2;
+                        const ctx = c.getContext('2d');
+                        ctx.fillStyle = '#000000';
+                        ctx.fillRect(0, 0, 2, 2);
+
+                        if (!c.captureStream) return false;
+                        const v = document.createElement('video');
+                        v.muted = true;
+                        v.playsInline = true;
+                        v.setAttribute('playsinline', '');
+                        v.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0.01;pointer-events:none;bottom:0;left:0;z-index:-1;';
+                        v.srcObject = c.captureStream(0.2); // 0.2 FPS mínimo
+                        document.body.appendChild(v);
+                        fallbackVideoEl = v;
+                    }
+                    const p = fallbackVideoEl.play();
+                    if (p && p.then) {
+                        p.then(() => updateWakeLockUI(true)).catch(() => updateWakeLockUI(false));
+                    }
+                    return true;
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            function stopLowPowerFallbackKeepAwake() {
+                if (fallbackVideoEl) {
+                    try { fallbackVideoEl.pause(); } catch (e) {}
+                }
+            }
+
             async function requestScreenWakeLock() {
-                if (!wakeLockEnabled) return;
+                if (!wakeLockEnabled || document.visibilityState !== 'visible') return;
                 if ('wakeLock' in navigator) {
                     try {
+                        if (wakeLockSentinel && !wakeLockSentinel.released) {
+                            updateWakeLockUI(true);
+                            return;
+                        }
                         wakeLockSentinel = await navigator.wakeLock.request('screen');
+                        stopLowPowerFallbackKeepAwake();
                         updateWakeLockUI(true);
                         wakeLockSentinel.addEventListener('release', () => {
+                            wakeLockSentinel = null;
                             if (document.visibilityState === 'visible' && wakeLockEnabled) {
                                 updateWakeLockUI(false);
                             }
                         });
+                        return;
                     } catch (err) {
-                        updateWakeLockUI(false);
+                        // Tenta fallback apenas caso a API nativa seja bloqueada no modo standalone
                     }
+                }
+                if (!startLowPowerFallbackKeepAwake()) {
+                    updateWakeLockUI(false);
                 }
             }
 
@@ -1384,6 +1531,7 @@
                     } catch (e) {}
                     wakeLockSentinel = null;
                 }
+                stopLowPowerFallbackKeepAwake();
                 updateWakeLockUI(false);
             }
 
@@ -1398,17 +1546,11 @@
                 resetHudAutoHide();
             });
 
-            document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'visible' && wakeLockEnabled) {
-                    requestScreenWakeLock();
-                }
-            });
-
             document.addEventListener('pointerdown', () => {
                 if (wakeLockEnabled && !wakeLockSentinel) {
                     requestScreenWakeLock();
                 }
-            }, { once: true });
+            }, { passive: true });
 
             requestScreenWakeLock();
 
@@ -1491,6 +1633,110 @@
                 document.body.classList.toggle('night-mode');
                 nightModeBtn.classList.toggle('glass-active');
             });
+
+            // ------------------------------------------------------------------------
+            // 3B. MODO ECO LTPO (1HZ / 0 FPS), BRILHO OLED & PIXEL SHIFT ANTI BURN-IN
+            // ------------------------------------------------------------------------
+            let ecoModeActive = true;
+            let pixelShiftActive = true;
+            let oledBrightnessPct = 85;
+
+            try {
+                const savedEco = localStorage.getItem('standby_eco_mode');
+                if (savedEco !== null) ecoModeActive = savedEco === '1';
+                const savedShift = localStorage.getItem('standby_pixel_shift');
+                if (savedShift !== null) pixelShiftActive = savedShift === '1';
+                const savedBri = localStorage.getItem('standby_oled_brightness');
+                if (savedBri !== null && !Number.isNaN(Number(savedBri))) {
+                    oledBrightnessPct = Math.max(15, Math.min(100, Number(savedBri)));
+                }
+            } catch (e) {}
+
+            const ecoModal = document.getElementById('eco-modal');
+            const ecoModalBtn = document.getElementById('eco-modal-btn');
+            const ecoBtnIcon = document.getElementById('eco-btn-icon');
+            const ecoModeToggle = document.getElementById('eco-mode-toggle');
+            const pixelShiftToggle = document.getElementById('pixel-shift-toggle');
+            const oledBrightnessSlider = document.getElementById('oled-brightness-slider');
+            const oledBrightnessLabel = document.getElementById('oled-brightness-label');
+            const ecoTelemetryBadge = document.getElementById('eco-telemetry-badge');
+
+            function applyOledBrightness() {
+                document.documentElement.style.setProperty('--oled-opacity', (oledBrightnessPct / 100).toFixed(2));
+                if (oledBrightnessLabel) oledBrightnessLabel.textContent = `${oledBrightnessPct}%`;
+                if (oledBrightnessSlider) oledBrightnessSlider.value = String(oledBrightnessPct);
+            }
+
+            function applyEcoModeUI() {
+                document.body.classList.toggle('eco-mode', ecoModeActive);
+                if (ecoModeToggle) ecoModeToggle.checked = ecoModeActive;
+                if (pixelShiftToggle) pixelShiftToggle.checked = pixelShiftActive;
+                if (ecoModalBtn && ecoBtnIcon) {
+                    ecoModalBtn.classList.toggle('glass-active', ecoModeActive);
+                    ecoBtnIcon.className = ecoModeActive
+                        ? 'fa-solid fa-leaf text-sm text-[#30d158]'
+                        : 'fa-solid fa-leaf text-sm text-zinc-300';
+                }
+                if (!pixelShiftActive) {
+                    document.documentElement.style.setProperty('--pixel-shift-x', '0px');
+                    document.documentElement.style.setProperty('--pixel-shift-y', '0px');
+                }
+            }
+
+            const PIXEL_SHIFT_PATH = [
+                [0, 0], [1, 0], [2, 1], [1, 2], [0, 1],
+                [-1, 1], [-2, 0], [-1, -1], [0, -2], [1, -1]
+            ];
+            let pixelShiftStep = 0;
+
+            function stepOledPixelShift() {
+                if (!pixelShiftActive) return;
+                pixelShiftStep = (pixelShiftStep + 1) % PIXEL_SHIFT_PATH.length;
+                const [sx, sy] = PIXEL_SHIFT_PATH[pixelShiftStep];
+                document.documentElement.style.setProperty('--pixel-shift-x', `${sx}px`);
+                document.documentElement.style.setProperty('--pixel-shift-y', `${sy}px`);
+            }
+
+            ecoModalBtn?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ecoModal.classList.remove('hidden');
+                ecoModal.classList.add('flex');
+            });
+
+            document.getElementById('close-eco-modal')?.addEventListener('click', () => {
+                ecoModal.classList.add('hidden');
+                ecoModal.classList.remove('flex');
+            });
+
+            ecoModal?.addEventListener('click', (e) => {
+                if (e.target === ecoModal) {
+                    ecoModal.classList.add('hidden');
+                    ecoModal.classList.remove('flex');
+                }
+            });
+
+            oledBrightnessSlider?.addEventListener('input', (e) => {
+                e.stopPropagation();
+                oledBrightnessPct = Number(e.target.value);
+                try { localStorage.setItem('standby_oled_brightness', String(oledBrightnessPct)); } catch (err) {}
+                applyOledBrightness();
+            });
+
+            ecoModeToggle?.addEventListener('change', () => {
+                ecoModeActive = ecoModeToggle.checked;
+                try { localStorage.setItem('standby_eco_mode', ecoModeActive ? '1' : '0'); } catch (err) {}
+                applyEcoModeUI();
+                rescheduleClockEngine();
+            });
+
+            pixelShiftToggle?.addEventListener('change', () => {
+                pixelShiftActive = pixelShiftToggle.checked;
+                try { localStorage.setItem('standby_pixel_shift', pixelShiftActive ? '1' : '0'); } catch (err) {}
+                applyEcoModeUI();
+            });
+
+            applyOledBrightness();
+            applyEcoModeUI();
 
             const pwaModal = document.getElementById('pwa-modal');
             function openPwaModal() {
@@ -1949,6 +2195,9 @@
 
                 applyCurrentPalette();
                 scaleClockGroups();
+                document.body.classList.toggle('thin-clock-visible', currentScreen === 1 && currentClockStyle === 5);
+                renderActiveClockNow(true);
+                rescheduleClockEngine();
             }
 
             clockStyleDots.forEach(btn => {
@@ -1977,6 +2226,8 @@
             document.getElementById('din-ampm').addEventListener('click', (e) => {
                 e.stopPropagation();
                 dinUse24h = !dinUse24h;
+                renderActiveClockNow(true);
+                calibrateDinVerticalCenter();
             });
 
             // ------------------------------------------------------------------------
@@ -2189,13 +2440,111 @@
             }
 
             // ------------------------------------------------------------------------
-            // 8. LOOP DE ATUALIZAÇÃO EM TEMPO REAL (60 FPS)
+            // 8. MOTOR ADAPTATIVO ULTRA-ECONÔMICO (LTPO 1HZ / SLEEP POR MINUTO)
             // ------------------------------------------------------------------------
+            let currentScreen = 1; // Abre direto na Tela 2 (Relógios Fullscreen)
+
             function pad2(n) {
                 return String(n).padStart(2, '0');
             }
 
-            function updateClockLoop() {
+            // Cache único de nós DOM para evitar dezenas de getElementById por segundo
+            const DOM = {
+                floatD1: document.getElementById('float-d1'),
+                floatD2: document.getElementById('float-d2'),
+                floatD3: document.getElementById('float-d3'),
+                floatD4: document.getElementById('float-d4'),
+                infoHours: document.getElementById('info-hours'),
+                infoMinutes: document.getElementById('info-minutes'),
+                infoWeekday: document.getElementById('info-weekday'),
+                infoDaynum: document.getElementById('info-daynum'),
+                editorialHours: document.getElementById('editorial-hours'),
+                editorialMinutes: document.getElementById('editorial-minutes'),
+                editorialDate: document.getElementById('editorial-date'),
+                solarTime: document.getElementById('solar-time'),
+                solarSeconds: document.getElementById('solar-seconds'),
+                solarDate: document.getElementById('solar-date'),
+                thinHours: document.getElementById('thin-hours'),
+                thinMinutes: document.getElementById('thin-minutes'),
+                thinSecBar: document.getElementById('thin-sec-bar'),
+                flipHours: document.getElementById('flip-hours'),
+                flipMinutes: document.getElementById('flip-minutes'),
+                flipAmpm: document.getElementById('flip-ampm'),
+                flipWeekday: document.getElementById('flip-weekday'),
+                dinTime: document.getElementById('din-time'),
+                dinAmpm: document.getElementById('din-ampm'),
+                dinWeekday: document.getElementById('din-weekday'),
+                dinDaynum: document.getElementById('din-daynum'),
+                sfuiHours: document.getElementById('sfui-hours'),
+                sfuiMinutes: document.getElementById('sfui-minutes'),
+                photoClockTime: document.getElementById('photo-clock-time'),
+                photoClockDate: document.getElementById('photo-clock-date'),
+                hudDateBadge: document.getElementById('hud-date-badge'),
+                wCalWeekday: document.getElementById('w-cal-weekday'),
+                wCalDay: document.getElementById('w-cal-day')
+            };
+
+            function setTextIfChanged(el, val) {
+                if (el && el.textContent !== val) {
+                    el.textContent = val;
+                }
+            }
+
+            // Cache de formatação de datas (evita chamar Intl.DateTimeFormat centenas de vezes)
+            let cachedDayKey = '';
+            let cachedDateStrings = null;
+
+            function getFormattedDates(now) {
+                const key = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+                if (key !== cachedDayKey || !cachedDateStrings) {
+                    cachedDayKey = key;
+                    const wdShort = now.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '').toUpperCase();
+                    const wdLong = now.toLocaleDateString('pt-BR', { weekday: 'long' }).toUpperCase();
+                    const monthShort = now.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '').toUpperCase();
+                    const monthLong = now.toLocaleDateString('pt-BR', { month: 'long' }).toUpperCase();
+                    const dayNum = now.getDate();
+                    cachedDateStrings = { wdShort, wdLong, monthShort, monthLong, dayNum };
+                }
+                return cachedDateStrings;
+            }
+
+            let lastMinuteSignature = '';
+            let clockSchedulerTimer = null;
+            let clockRafId = null;
+
+            // Determina a cadência mínima necessária para a tela/relógio visível no momento:
+            // - 'minute' : 0 FPS (1 wakeup por minuto! Ideal para LTPO 1Hz e carregamento frio)
+            // - 'second' : 1 FPS (1 wakeup por segundo para ponteiros quartzo Eco ou segundos digitais)
+            // - 'smooth' : 24 FPS (varredura suave apenas nos analógicos com Modo Eco desligado)
+            function getRequiredTickMode() {
+                if (document.visibilityState !== 'visible') return 'paused';
+                if (currentScreen === 2) return 'minute'; // Moldura de fotos só exibe HH:MM
+                if (currentScreen === 0) {
+                    return ecoModeActive ? 'second' : 'smooth';
+                }
+                // currentScreen === 1 (Relógios Fullscreen)
+                if (currentClockStyle === 2 || currentClockStyle === 6) {
+                    return ecoModeActive ? 'second' : 'smooth';
+                }
+                if (currentClockStyle === 4 || currentClockStyle === 5) {
+                    return 'second';
+                }
+                return 'minute';
+            }
+
+            function updateTelemetryLabel(mode) {
+                if (!ecoTelemetryBadge) return;
+                if (mode === 'minute') {
+                    ecoTelemetryBadge.textContent = 'LTPO 1Hz Idle • 1 atualização/min (0% CPU)';
+                } else if (mode === 'second') {
+                    ecoTelemetryBadge.textContent = 'Quartzo Eco • 1 atualização/seg (1Hz)';
+                } else {
+                    ecoTelemetryBadge.textContent = 'Analógico Fluido • 24 FPS';
+                }
+            }
+
+            // Renderiza APENAS os elementos visíveis na tela atual
+            function renderActiveClockNow(forceAllDates) {
                 const now = new Date();
                 const h24 = now.getHours();
                 const min = now.getMinutes();
@@ -2204,109 +2553,178 @@
 
                 const hStr24 = pad2(h24);
                 const mStr = pad2(min);
-                const sStr = pad2(sec);
-
-                // Relógio 0: Float Overlap
-                document.getElementById('float-d1').textContent = hStr24[0];
-                document.getElementById('float-d2').textContent = hStr24[1];
-                document.getElementById('float-d3').textContent = mStr[0];
-                document.getElementById('float-d4').textContent = mStr[1];
-
-                // Relógio 1: Digital + Info (sem zero à esquerda antes das 10h)
                 const h12 = h24 % 12 || 12;
-                document.getElementById('info-hours').textContent = String(h12);
-                document.getElementById('info-minutes').textContent = mStr;
+                const minuteSig = `${hStr24}:${mStr}`;
 
-                // Relógio 3: Editorial
-                document.getElementById('editorial-hours').textContent = hStr24;
-                document.getElementById('editorial-minutes').textContent = mStr;
+                // Na virada de cada minuto: checa despertador, aplica Pixel Shift e atualiza data
+                if (minuteSig !== lastMinuteSignature || forceAllDates) {
+                    const isNewMinute = minuteSig !== lastMinuteSignature && lastMinuteSignature !== '';
+                    lastMinuteSignature = minuteSig;
 
-                // Relógio 4: Solar Neon
-                document.getElementById('solar-time').textContent = `${hStr24}:${mStr}`;
-                document.getElementById('solar-seconds').textContent = `${sStr} SEG`;
+                    if (isNewMinute) {
+                        stepOledPixelShift();
+                    }
 
-                // Relógio 5: Ultra-Fino
-                document.getElementById('thin-hours').textContent = hStr24;
-                document.getElementById('thin-minutes').textContent = mStr;
-                document.getElementById('thin-sec-bar').style.width = `${(((sec + ms / 1000) / 60) * 100).toFixed(1)}%`;
+                    const d = getFormattedDates(now);
+                    setTextIfChanged(DOM.hudDateBadge, `${d.wdShort}., ${d.dayNum} DE ${d.monthShort}.`);
 
-                // Relógio 7: Split / Flip
-                document.getElementById('flip-hours').textContent = hStr24;
-                document.getElementById('flip-minutes').textContent = mStr;
-                document.getElementById('flip-ampm').textContent = h24 >= 12 ? 'PM' : 'AM';
-
-                // Relógio 8: DIN Condensed Bold
-                const dinAmPmEl = document.getElementById('din-ampm');
-                if (dinUse24h) {
-                    document.getElementById('din-time').textContent = `${hStr24}:${mStr}`;
-                    dinAmPmEl.textContent = '24H';
-                    dinAmPmEl.style.opacity = '0.38';
-                } else {
-                    document.getElementById('din-time').textContent = `${h12}:${mStr}`;
-                    dinAmPmEl.textContent = h24 >= 12 ? 'PM' : 'AM';
-                    dinAmPmEl.style.opacity = '1';
+                    if (typeof checkScheduledAlarmOnMinute === 'function') {
+                        checkScheduledAlarmOnMinute(minuteSig);
+                    }
                 }
 
-                // Relógio 9: SF UI Display Centralizado
-                document.getElementById('sfui-hours').textContent = hStr24;
-                document.getElementById('sfui-minutes').textContent = mStr;
+                const d = getFormattedDates(now);
 
-                // Relógio da Foto
-                document.getElementById('photo-clock-time').textContent = `${hStr24}:${mStr}`;
-
-                // Datas
-                const wdShort = now.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '').toUpperCase();
-                const wdLong = now.toLocaleDateString('pt-BR', { weekday: 'long' }).toUpperCase();
-                const monthShort = now.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '').toUpperCase();
-                const monthLong = now.toLocaleDateString('pt-BR', { month: 'long' }).toUpperCase();
-                const dayNum = now.getDate();
-
-                document.getElementById('hud-date-badge').textContent = `${wdShort}., ${dayNum} DE ${monthShort}.`;
-                document.getElementById('info-weekday').textContent = wdShort;
-                document.getElementById('info-daynum').textContent = String(dayNum);
-                document.getElementById('editorial-date').textContent = `${wdLong}, ${dayNum} DE ${monthLong}`;
-                document.getElementById('solar-date').textContent = `${dayNum} ${monthShort}`;
-                document.getElementById('flip-weekday').textContent = wdShort;
-                document.getElementById('din-weekday').textContent = wdShort;
-                document.getElementById('din-daynum').textContent = pad2(dayNum);
-                document.getElementById('photo-clock-date').textContent = `${wdShort}, ${dayNum} ${monthShort}`;
-                document.getElementById('w-cal-weekday').textContent = wdLong;
-                document.getElementById('w-cal-day').textContent = String(dayNum);
-
-                // Ponteiros suaves 60fps
-                const secFrac = sec + ms / 1000;
-                const minFrac = min + secFrac / 60;
-                const hourFrac = (h24 % 12) + minFrac / 60;
-
-                const secDeg = secFrac * 6;
-                const minDeg = minFrac * 6;
-                const hourDeg = hourFrac * 30;
-
-                if (rectHourHand) {
-                    rectHourHand.setAttribute('transform', `translate(${rectCenterX}, ${rectCenterY}) rotate(${hourDeg.toFixed(2)})`);
-                    rectMinHand.setAttribute('transform', `translate(${rectCenterX}, ${rectCenterY}) rotate(${minDeg.toFixed(2)})`);
-                    rectSecHand.setAttribute('transform', `translate(${rectCenterX}, ${rectCenterY}) rotate(${secDeg.toFixed(2)})`);
+                if (currentScreen === 0) {
+                    setTextIfChanged(DOM.wCalWeekday, d.wdLong);
+                    setTextIfChanged(DOM.wCalDay, String(d.dayNum));
+                    const secVal = ecoModeActive ? sec : (sec + ms / 1000);
+                    const minFrac = min + secVal / 60;
+                    const hourFrac = (h24 % 12) + minFrac / 60;
+                    if (wHourHand) {
+                        wHourHand.setAttribute('transform', `translate(110, 110) rotate(${(hourFrac * 30).toFixed(2)})`);
+                        wMinHand.setAttribute('transform', `translate(110, 110) rotate(${(minFrac * 6).toFixed(2)})`);
+                        wSecHand.setAttribute('transform', `translate(110, 110) rotate(${(secVal * 6).toFixed(2)})`);
+                    }
+                    return;
                 }
 
-                if (wHourHand) {
-                    wHourHand.setAttribute('transform', `translate(110, 110) rotate(${hourDeg.toFixed(2)})`);
-                    wMinHand.setAttribute('transform', `translate(110, 110) rotate(${minDeg.toFixed(2)})`);
-                    wSecHand.setAttribute('transform', `translate(110, 110) rotate(${secDeg.toFixed(2)})`);
+                if (currentScreen === 2) {
+                    setTextIfChanged(DOM.photoClockTime, `${hStr24}:${mStr}`);
+                    setTextIfChanged(DOM.photoClockDate, `${d.wdShort}, ${d.dayNum} ${d.monthShort}`);
+                    return;
                 }
 
-                if (minCircHourHand) {
-                    minCircHourHand.setAttribute('transform', `translate(180, 180) rotate(${hourDeg.toFixed(2)})`);
-                    minCircMinHand.setAttribute('transform', `translate(180, 180) rotate(${minDeg.toFixed(2)})`);
-                    minCircSecHand.setAttribute('transform', `translate(180, 248) rotate(${secDeg.toFixed(2)})`);
+                // Tela 1 (Relógios Fullscreen) — atualiza exclusivamente o mostrador ativo
+                switch (currentClockStyle) {
+                    case 0:
+                        setTextIfChanged(DOM.floatD1, hStr24[0]);
+                        setTextIfChanged(DOM.floatD2, hStr24[1]);
+                        setTextIfChanged(DOM.floatD3, mStr[0]);
+                        setTextIfChanged(DOM.floatD4, mStr[1]);
+                        break;
+                    case 1:
+                        setTextIfChanged(DOM.infoHours, String(h12));
+                        setTextIfChanged(DOM.infoMinutes, mStr);
+                        setTextIfChanged(DOM.infoWeekday, d.wdShort);
+                        setTextIfChanged(DOM.infoDaynum, String(d.dayNum));
+                        break;
+                    case 2: {
+                        const secVal = ecoModeActive ? sec : (sec + ms / 1000);
+                        const minFrac = min + secVal / 60;
+                        const hourFrac = (h24 % 12) + minFrac / 60;
+                        if (rectHourHand) {
+                            rectHourHand.setAttribute('transform', `translate(${rectCenterX}, ${rectCenterY}) rotate(${(hourFrac * 30).toFixed(2)})`);
+                            rectMinHand.setAttribute('transform', `translate(${rectCenterX}, ${rectCenterY}) rotate(${(minFrac * 6).toFixed(2)})`);
+                            rectSecHand.setAttribute('transform', `translate(${rectCenterX}, ${rectCenterY}) rotate(${(secVal * 6).toFixed(2)})`);
+                        }
+                        break;
+                    }
+                    case 3:
+                        setTextIfChanged(DOM.editorialHours, hStr24);
+                        setTextIfChanged(DOM.editorialMinutes, mStr);
+                        setTextIfChanged(DOM.editorialDate, `${d.wdLong}, ${d.dayNum} DE ${d.monthLong}`);
+                        break;
+                    case 4:
+                        setTextIfChanged(DOM.solarTime, `${hStr24}:${mStr}`);
+                        setTextIfChanged(DOM.solarSeconds, `${pad2(sec)} SEG`);
+                        setTextIfChanged(DOM.solarDate, `${d.dayNum} ${d.monthShort}`);
+                        break;
+                    case 5:
+                        setTextIfChanged(DOM.thinHours, hStr24);
+                        setTextIfChanged(DOM.thinMinutes, mStr);
+                        if (DOM.thinSecBar) {
+                            DOM.thinSecBar.style.width = `${((sec / 60) * 100).toFixed(1)}%`;
+                        }
+                        break;
+                    case 6: {
+                        const secVal = ecoModeActive ? sec : (sec + ms / 1000);
+                        const minFrac = min + secVal / 60;
+                        const hourFrac = (h24 % 12) + minFrac / 60;
+                        if (minCircHourHand) {
+                            minCircHourHand.setAttribute('transform', `translate(180, 180) rotate(${(hourFrac * 30).toFixed(2)})`);
+                            minCircMinHand.setAttribute('transform', `translate(180, 180) rotate(${(minFrac * 6).toFixed(2)})`);
+                            minCircSecHand.setAttribute('transform', `translate(180, 248) rotate(${(secVal * 6).toFixed(2)})`);
+                        }
+                        break;
+                    }
+                    case 7:
+                        setTextIfChanged(DOM.flipHours, hStr24);
+                        setTextIfChanged(DOM.flipMinutes, mStr);
+                        setTextIfChanged(DOM.flipAmpm, h24 >= 12 ? 'PM' : 'AM');
+                        setTextIfChanged(DOM.flipWeekday, d.wdShort);
+                        break;
+                    case 8:
+                        if (dinUse24h) {
+                            setTextIfChanged(DOM.dinTime, `${hStr24}:${mStr}`);
+                            setTextIfChanged(DOM.dinAmpm, '24H');
+                            if (DOM.dinAmpm) DOM.dinAmpm.style.opacity = '0.38';
+                        } else {
+                            setTextIfChanged(DOM.dinTime, `${h12}:${mStr}`);
+                            setTextIfChanged(DOM.dinAmpm, h24 >= 12 ? 'PM' : 'AM');
+                            if (DOM.dinAmpm) DOM.dinAmpm.style.opacity = '1';
+                        }
+                        setTextIfChanged(DOM.dinWeekday, d.wdShort);
+                        setTextIfChanged(DOM.dinDaynum, pad2(d.dayNum));
+                        break;
+                    case 9:
+                        setTextIfChanged(DOM.sfuiHours, hStr24);
+                        setTextIfChanged(DOM.sfuiMinutes, mStr);
+                        break;
                 }
-
-                requestAnimationFrame(updateClockLoop);
             }
+
+            function clearClockTimers() {
+                if (clockSchedulerTimer) {
+                    clearTimeout(clockSchedulerTimer);
+                    clockSchedulerTimer = null;
+                }
+                if (clockRafId) {
+                    cancelAnimationFrame(clockRafId);
+                    clockRafId = null;
+                }
+            }
+
+            function rescheduleClockEngine() {
+                clearClockTimers();
+                const mode = getRequiredTickMode();
+                updateTelemetryLabel(mode);
+                if (mode === 'paused') return;
+
+                renderActiveClockNow(false);
+
+                const now = new Date();
+                if (mode === 'minute') {
+                    // Dorme profundamente até exatamente a próxima virada de minuto (+30ms margem)
+                    const msUntilNextMinute = (60 - now.getSeconds()) * 1000 - now.getMilliseconds() + 30;
+                    clockSchedulerTimer = setTimeout(rescheduleClockEngine, Math.max(250, msUntilNextMinute));
+                } else if (mode === 'second') {
+                    // Dorme até exatamente o próximo segundo (+20ms margem)
+                    const msUntilNextSecond = 1000 - now.getMilliseconds() + 20;
+                    clockSchedulerTimer = setTimeout(rescheduleClockEngine, Math.max(100, msUntilNextSecond));
+                } else {
+                    // 24 FPS controlado (~42ms) apenas quando o usuário desativa Modo Eco num analógico
+                    clockSchedulerTimer = setTimeout(() => {
+                        clockRafId = requestAnimationFrame(rescheduleClockEngine);
+                    }, 42);
+                }
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    if (wakeLockEnabled) requestScreenWakeLock();
+                    renderActiveClockNow(true);
+                    rescheduleClockEngine();
+                    syncPhotoSlideshowTimer();
+                } else {
+                    clearClockTimers();
+                    stopPhotoSlideshowTimer();
+                }
+            });
 
             // ------------------------------------------------------------------------
             // 9. NAVEGAÇÃO POR GESTOS (SWIPE HORIZONTAL E VERTICAL) + TOQUE NO RELÓGIO
             // ------------------------------------------------------------------------
-            let currentScreen = 1; // Abre direto na Tela 2 (Relógios Fullscreen)
             const screensTrack = document.getElementById('screens-track');
             const navDots = document.querySelectorAll('#bottom-nav .nav-dot');
 
@@ -2318,6 +2736,17 @@
                         ? 'nav-dot w-6 h-2 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)] transition-all'
                         : 'nav-dot w-2 h-2 rounded-full bg-white/40 transition-all';
                 });
+
+                document.body.classList.toggle('photo-screen-visible', currentScreen === 2);
+                document.body.classList.toggle('thin-clock-visible', currentScreen === 1 && currentClockStyle === 5);
+
+                if (currentScreen === 2 && !photoInitialized) {
+                    photoInitialized = true;
+                    showPhoto(0);
+                }
+                syncPhotoSlideshowTimer();
+                renderActiveClockNow(true);
+                rescheduleClockEngine();
             }
 
             navDots.forEach(dot => {
@@ -2405,7 +2834,7 @@
             const standbyRoot = document.getElementById('standby-root');
 
             function handleGestureStart(x, y, target) {
-                if (target.closest('button, input, label, #clock-size-drawer, #clock-weight-drawer, #alarm-modal, #pwa-modal')) return;
+                if (target.closest('button, input, label, #clock-size-drawer, #clock-weight-drawer, #alarm-modal, #pwa-modal, #eco-modal')) return;
                 touchStartX = x;
                 touchStartY = y;
                 isSwiping = true;
@@ -2452,7 +2881,7 @@
 
             standbyRoot.addEventListener('pointerup', (e) => {
                 if (dragMoved) return;
-                if (e.target.closest('button, input, label, #clock-size-drawer, #clock-weight-drawer, #alarm-modal, #pwa-modal, #top-hud, #bottom-nav, #clock-style-dots')) {
+                if (e.target.closest('button, input, label, #clock-size-drawer, #clock-weight-drawer, #alarm-modal, #pwa-modal, #eco-modal, #top-hud, #bottom-nav, #clock-style-dots')) {
                     return;
                 }
 
@@ -2478,7 +2907,7 @@
 
             // Fallback explícito para dblclick em navegadores desktop
             standbyRoot.addEventListener('dblclick', (e) => {
-                if (e.target.closest('button, input, label, #clock-size-drawer, #clock-weight-drawer, #alarm-modal, #pwa-modal')) return;
+                if (e.target.closest('button, input, label, #clock-size-drawer, #clock-weight-drawer, #alarm-modal, #pwa-modal, #eco-modal')) return;
                 if (document.body.classList.contains('hud-hidden')) {
                     revealSettingsButtonFor4s();
                 }
@@ -2492,7 +2921,7 @@
             });
 
             // ------------------------------------------------------------------------
-            // 10. MOLDURA DE FOTOS (GALERIA NATIVA + PRESETS)
+            // 10. MOLDURA DE FOTOS (LAZY-LOAD & TIMER PAUSADO FORA DA TELA 3)
             // ------------------------------------------------------------------------
             const DEFAULT_PHOTOS = [
                 { url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80', title: 'Vale de Yosemite' },
@@ -2501,6 +2930,8 @@
             ];
             let photoList = [...DEFAULT_PHOTOS];
             let currentPhotoIdx = 0;
+            let photoInitialized = false;
+            let photoSlideshowTimer = null;
 
             const photoImg = document.getElementById('photo-frame-img');
             const photoCaption = document.getElementById('photo-caption');
@@ -2516,8 +2947,25 @@
                 }, 220);
             }
 
+            function stopPhotoSlideshowTimer() {
+                if (photoSlideshowTimer) {
+                    clearInterval(photoSlideshowTimer);
+                    photoSlideshowTimer = null;
+                }
+            }
+
+            function syncPhotoSlideshowTimer() {
+                stopPhotoSlideshowTimer();
+                if (currentScreen === 2 && document.visibilityState === 'visible') {
+                    photoSlideshowTimer = setInterval(() => {
+                        showPhoto(currentPhotoIdx + 1);
+                    }, 20000);
+                }
+            }
+
             document.getElementById('next-photo-btn').addEventListener('click', (e) => {
                 e.stopPropagation();
+                photoInitialized = true;
                 showPhoto(currentPhotoIdx + 1);
             });
 
@@ -2528,12 +2976,9 @@
                     url: URL.createObjectURL(f),
                     title: f.name.replace(/\.[^/.]+$/, '') || `Foto ${i + 1}`
                 }));
+                photoInitialized = true;
                 showPhoto(0);
             });
-
-            setInterval(() => {
-                if (currentScreen === 2) showPhoto(currentPhotoIdx + 1);
-            }, 14000);
 
             // ------------------------------------------------------------------------
             // 11. BATERIA REAL (SE DISPONÍVEL)
@@ -2660,16 +3105,14 @@
                 updateTimerText();
             });
 
-            // Verificação do despertador a cada segundo
-            setInterval(() => {
+            // Verificação do despertador acoplada à virada do minuto (zero polling de 1s na CPU)
+            function checkScheduledAlarmOnMinute(currentHM) {
                 if (!alarmToggle.checked) return;
-                const now = new Date();
-                const currentHM = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
                 if (currentHM === alarmTimeInput.value && lastTriggeredMinute !== currentHM) {
                     lastTriggeredMinute = currentHM;
                     triggerAlarmRinging('Despertador', currentHM);
                 }
-            }, 1000);
+            }
 
             // ------------------------------------------------------------------------
             // INICIALIZAÇÃO
@@ -2677,11 +3120,10 @@
             buildWidgetAnalogDial();
             buildEdgeToEdgeAnalogDial();
             buildCircularMinimalAnalogDial();
-            showPhoto(0);
             setMainScreen(1);
             setClockStyle(0);
             setMenuOpen(false);
-            requestAnimationFrame(updateClockLoop);
+            rescheduleClockEngine();
         })();
     </script>
 </body>
